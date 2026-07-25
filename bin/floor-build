@@ -23,6 +23,7 @@ cname="${FLOOR_CNAME:-floor.tell.anecdote.channel}"
 mkdir -p "$out"
 cp "$here/floor/index.html" "$out/index.html"
 cp "$here/floor/floor.mjs" "$out/floor.mjs"
+cp "$here/floor/teardown.mjs" "$out/teardown.mjs"
 cp "$here/floor/sw.js" "$out/sw.js"
 # The storage-adapter consumer bootstrap (the glove): the floor's own machinery to install, verify against the
 # canonical platform key, and drive a bottle's delivered client. Byte-mirrored from anecdote.channel/composer

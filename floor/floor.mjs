@@ -375,7 +375,50 @@ function renderCreator(doc, name, storage, onChange) {
   creator.style.display = "block";
 }
 
-export function mountFloor(doc, loc, { storage } = {}) {
+// The DESTROY section (anecdote.channel docs/decisions.md D7): the room can be returned to mint
+// condition — every storage surface this origin holds, enumerated and wiped (floor/teardown.mjs),
+// behind the deliberate confirm-by-name gate. After the wipe the name serves the same blank template
+// as any never-visited name; the report shows exactly what was destroyed, surface by surface.
+// `teardown` is the injected seam ({ confirmTeardown, wipeOrigin, reportLines }) so this stays pure.
+function renderTeardown(doc, name, teardown, win) {
+  const mount = doc.getElementById("teardown");
+  if (!mount || !teardown) return;
+  mount.textContent = "";
+  mount.appendChild(el(doc, "h2", {}, "Tear this room down"));
+  mount.appendChild(
+    el(
+      doc,
+      "p",
+      { class: "muted" },
+      "Destroy EVERYTHING this name holds on this device — the vault, its questions, any repo, every " +
+        "cache — so the name returns to mint condition: the same blank slate any made-up name gets. " +
+        "Nothing server-side exists for a name, so nothing else needs asking. This cannot be undone.",
+    ),
+  );
+  const gate = el(doc, "input", { type: "text", placeholder: "type the name — " + name + " — to unlock" });
+  const btn = el(doc, "button", { type: "button", disabled: "" }, "Wipe " + name);
+  const out = el(doc, "div", { class: "muted", "aria-live": "polite" });
+  gate.addEventListener("input", () => {
+    if (teardown.confirmTeardown(name, gate.value.trim())) btn.removeAttribute("disabled");
+    else btn.setAttribute("disabled", "");
+  });
+  btn.addEventListener("click", async () => {
+    btn.setAttribute("disabled", "");
+    const report = await teardown.wipeOrigin({ window: win });
+    out.textContent = "";
+    for (const line of teardown.reportLines(report)) out.appendChild(el(doc, "p", { class: "wipe-line" }, line));
+    out.appendChild(el(doc, "p", { id: "wipe-done" },
+      report.blank
+        ? "This room is blank. The name is just a key again — reload and it mints fresh, or never come back."
+        : "Wiped what this page can reach — see the lines above; the browser's own site-data clear covers the rest."));
+  });
+  mount.appendChild(gate);
+  mount.appendChild(btn);
+  mount.appendChild(out);
+  mount.style.display = "block";
+}
+
+export function mountFloor(doc, loc, { storage, teardown, window: win } = {}) {
   const local =
     storage || (typeof localStorage !== "undefined" ? localStorage : { getItem: () => null, setItem: () => {} });
   const notice = doc.getElementById("notice");
@@ -403,6 +446,7 @@ export function mountFloor(doc, loc, { storage } = {}) {
   const questions = readVault(local);
   renderImport(doc, name, local, refresh);
   renderCreator(doc, name, local, refresh);
+  renderTeardown(doc, name, teardown, win || (typeof window !== "undefined" ? window : globalThis));
   refresh(questions);
 }
 
