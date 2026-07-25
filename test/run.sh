@@ -462,14 +462,17 @@ if command -v node >/dev/null 2>&1; then
   node "$root/test/adapter-live-ui.test.mjs" || fail "live-adapter UI test failed"
   echo "[12j] decrypt in the room: the pile's name-origin pulls, verifies, and READS a real delivery"
   node "$root/test/room-ui.test.mjs" || fail "room UI test failed"
+  echo "[12k] teardown: enumerate-and-destroy, and the blank state is REAL (browser-measured)"
+  node "$root/test/teardown.test.mjs" || fail "teardown unit test failed"
+  node "$root/test/teardown-ui.test.mjs" || fail "teardown UI test failed"
 else
-  echo "[12g/12h/12i/12j] SKIPPED — node not available for the UI suites"
+  echo "[12g/12h/12i/12j/12k] SKIPPED — node not available for the UI suites"
 fi
 
 echo "[12e] bin/floor-build emits the Floor as its own complete Pages site"
 fbout="$work/floor-site"
 FLOOR_CNAME="floor.tell.anecdote.channel" bin/floor-build "$fbout" 2>/dev/null
-for f in index.html floor.mjs sw.js CNAME .nojekyll; do
+for f in index.html floor.mjs teardown.mjs sw.js CNAME .nojekyll; do
   [ -f "$fbout/$f" ] || fail "floor-build missing $f"
 done
 [ "$(cat "$fbout/CNAME")" = "floor.tell.anecdote.channel" ] || fail "floor-build CNAME wrong"

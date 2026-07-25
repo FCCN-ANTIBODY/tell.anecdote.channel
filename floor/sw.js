@@ -26,10 +26,11 @@
 // placements: /floor/ on the mother host, / on the canonical Floor site the
 // wildcard names mask onto.
 
-const VERSION = "floor-shell-v3";
+const VERSION = "floor-shell-v4";
 const SHELL = [
   "./",
   "./floor.mjs",
+  "./teardown.mjs",
   "./adapter/platform-key.mjs",
   "./adapter/open-seam.mjs",
   "./adapter/open-engine.mjs",
