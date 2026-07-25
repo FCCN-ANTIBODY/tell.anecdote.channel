@@ -465,8 +465,10 @@ if command -v node >/dev/null 2>&1; then
   echo "[12k] teardown: enumerate-and-destroy, and the blank state is REAL (browser-measured)"
   node "$root/test/teardown.test.mjs" || fail "teardown unit test failed"
   node "$root/test/teardown-ui.test.mjs" || fail "teardown UI test failed"
+  echo "[12l] identity arrival (D8): the keeper vends the capability; the secret never leaves it"
+  node "$root/test/reader-ui.test.mjs" || fail "reader UI test failed"
 else
-  echo "[12g/12h/12i/12j/12k] SKIPPED — node not available for the UI suites"
+  echo "[12g/12h/12i/12j/12k/12l] SKIPPED — node not available for the UI suites"
 fi
 
 echo "[12e] bin/floor-build emits the Floor as its own complete Pages site"

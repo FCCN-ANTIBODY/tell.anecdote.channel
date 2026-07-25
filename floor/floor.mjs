@@ -375,6 +375,73 @@ function renderCreator(doc, name, storage, onChange) {
   creator.style.display = "block";
 }
 
+// The READER section (anecdote.channel docs/decisions.md D8): the room shows what its sealed pile
+// holds — WITHOUT ever holding the key. It embeds this device's keeper (anecdote.channel/keeper.html,
+// visible: the allow surface is the keeper's own pixels) and asks for the capability; the keeper
+// pulls, verifies, and decrypts trove-side and returns display frames. The room's request rides the
+// standard ladder (behavior "pile-reader", scope {piles:[name]}); until the operator allows it in the
+// keeper's panel, the room only ever sees "waiting". Plaintext never RESTS here — displayed, not
+// stored — so the teardown story stays trivially true. `reader` is the injected seam
+// ({ embedKeeper(url) -> Promise<{client, teardown}> }), keeping this module fetch-free and pure.
+export const KEEPER = "https://anecdote.channel/keeper.html";
+export const READ_BEHAVIOR = "pile-reader";
+
+function renderReader(doc, name, reader) {
+  const mount = doc.getElementById("reader");
+  if (!mount || !reader) return;
+  mount.textContent = "";
+  mount.appendChild(el(doc, "h2", {}, "Read what the pile holds"));
+  mount.appendChild(
+    el(
+      doc,
+      "p",
+      { class: "muted" },
+      "The sealed feed opens through this device's KEEPER — the key never enters this room. The keeper " +
+        "appears below and asks for your allow in its own panel; what returns here is display only.",
+    ),
+  );
+  const button = el(doc, "button", { type: "button" }, "Open the sealed feed (via your keeper)");
+  const status = el(doc, "p", { class: "muted", id: "reader-status", "aria-live": "polite" });
+  const frame = el(doc, "div", { id: "keeper-mount" });
+  const list = el(doc, "div", { id: "records" });
+  button.addEventListener("click", async () => {
+    button.setAttribute("disabled", "");
+    status.textContent = "Summoning your keeper…";
+    const embedded = await reader.embedKeeper(KEEPER, { mount: frame });
+    status.textContent = "Waiting for your allow in the keeper's panel below…";
+    // Retry until the operator allows (needsConfirm is the ladder saying "not yet"), or a real
+    // refusal lands. The chamber-side timeout discipline stays the caller's job (probe-line §7).
+    for (let attempt = 0; attempt < 120; attempt++) {
+      try {
+        const res = await reader.invoke(embedded.client, "pile.read", {}, { behavior: READ_BEHAVIOR, scope: { piles: [name] } });
+        const data = (res.frames || []).find((f) => f.records);
+        list.textContent = "";
+        list.appendChild(el(doc, "h3", {}, (data.records.length || "No") + " sealed record(s), opened by your keeper"));
+        for (const r of data.records) {
+          const row = el(doc, "div", { class: "record" });
+          row.appendChild(el(doc, "span", { class: "muted" }, "#" + r.seq + " "));
+          row.appendChild(el(doc, "span", {}, r.text));
+          list.appendChild(row);
+        }
+        status.textContent = "Opened — verified and decrypted by the keeper; nothing here holds a key.";
+        return;
+      } catch (e) {
+        if (!e || !e.needsConfirm) {
+          status.textContent = "The keeper refused: " + ((e && e.message) || e);
+          return;
+        }
+        await new Promise((r) => setTimeout(r, 1000));
+      }
+    }
+    status.textContent = "No allow arrived — the keeper's panel is still waiting for you.";
+  });
+  mount.appendChild(button);
+  mount.appendChild(status);
+  mount.appendChild(list);
+  mount.appendChild(frame);
+  mount.style.display = "block";
+}
+
 // The DESTROY section (anecdote.channel docs/decisions.md D7): the room can be returned to mint
 // condition — every storage surface this origin holds, enumerated and wiped (floor/teardown.mjs),
 // behind the deliberate confirm-by-name gate. After the wipe the name serves the same blank template
@@ -418,7 +485,7 @@ function renderTeardown(doc, name, teardown, win) {
   mount.style.display = "block";
 }
 
-export function mountFloor(doc, loc, { storage, teardown, window: win } = {}) {
+export function mountFloor(doc, loc, { storage, teardown, reader, window: win } = {}) {
   const local =
     storage || (typeof localStorage !== "undefined" ? localStorage : { getItem: () => null, setItem: () => {} });
   const notice = doc.getElementById("notice");
@@ -446,6 +513,7 @@ export function mountFloor(doc, loc, { storage, teardown, window: win } = {}) {
   const questions = readVault(local);
   renderImport(doc, name, local, refresh);
   renderCreator(doc, name, local, refresh);
+  renderReader(doc, name, reader);
   renderTeardown(doc, name, teardown, win || (typeof window !== "undefined" ? window : globalThis));
   refresh(questions);
 }

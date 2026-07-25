@@ -44,8 +44,10 @@
                border-right: 1px solid color-mix(in srgb, currentColor 25%, transparent); }
       #stage { min-height: 60vh; }
     }
-    #import, #creator, #notice, #teardown { padding: 1rem; max-width: 44rem; }
-    #import, #creator, #teardown { display: none; }
+    #import, #creator, #notice, #teardown, #reader { padding: 1rem; max-width: 44rem; }
+    #import, #creator, #teardown, #reader { display: none; }
+    #keeper-mount iframe { width: 100%; height: 9rem; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: .4rem; }
+    #records .record { margin: .3rem 0; font-size: .9rem; white-space: pre-wrap; }
     #teardown { border-top: 1px dashed color-mix(in srgb, currentColor 35%, transparent); }
     #teardown button[disabled] { opacity: .5; }
     .wipe-line { margin: .15rem 0; font-size: .85rem; opacity: .75; }
@@ -72,6 +74,7 @@
     </div>
     <div id="creator"></div>
     <div id="import"></div>
+    <div id="reader"></div>
     <div id="teardown"></div>
   </main>
   <script type="module">
@@ -91,20 +94,27 @@
     // pile load never touches this. The adapter modules load lazily.
     (async () => {
       const m = await import(base + "floor.mjs");
-      let open = null, teardown = null;
+      let open = null, teardown = null, reader = null;
       if (m.floorRole(location.pathname || "/").role === "adapter") {
         const [{ makeOpen }, { PLATFORM_KEY }] = await Promise.all([import(base + "adapter/open-seam.mjs"), import(base + "adapter/platform-key.mjs")]);
         open = makeOpen({ platformKey: PLATFORM_KEY });
       } else {
         // The pile room carries its own destroy gesture (D7 teardown — enumerate every storage
-        // surface and wipe; the blank state is real). Loaded lazily, still fetch-free: same origin.
+        // surface and wipe; the blank state is real) and its reader seam (D8 — embed this device's
+        // keeper and receive the CAPABILITY, never the key). Loaded lazily, still fetch-free: same
+        // origin modules; the keeper embed is an iframe, the room's one kind of outward surface.
         teardown = await import(base + "teardown.mjs");
+        const pc = await import(base + "adapter/probe-client.mjs");
+        reader = {
+          embedKeeper: (url, opts) => pc.embedBottle(url, opts),
+          invoke: (client, op, input, opts) => client.invoke(op, input, opts),
+        };
       }
       // The boot's outcome (role, engine, and — in adapter role — the open seam's handle) lands on
       // globalThis so an operator's devtools, or a harness driving this real page, can SEE the dispatch
       // resolve instead of inferring it. Observability only: holding the object grants nothing beyond
       // what the page already wired.
-      globalThis.__FLOOR_BOOT__ = m.boot(document, location, { open, teardown });
+      globalThis.__FLOOR_BOOT__ = m.boot(document, location, { open, teardown, reader });
     })();
   </script>
   <noscript><p style="padding:1rem">The Floor needs JavaScript to open a vault.</p></noscript>
