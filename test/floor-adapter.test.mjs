@@ -1,9 +1,4 @@
-// Unit: floor/adapter — the vendored storage-adapter consumer bootstrap (the glove) and the open-seam that
-// drives it. Exercises the REAL vendored modules (sign → install → install-loader → open-engine) through
-// makeOpen: with a test platform pin, an engine's install manifest verifies and its client is worn and
-// driven; with no pin the seam is inert; with a wrong pin nothing mounts and the embed is torn down. The
-// real Blob-URL import + cross-origin port are Chromium-verified upstream; here mount/import is injected.
-// Run: node test/floor-adapter.test.mjs
+// Unit: floor/adapter — the vendored storage-adapter consumer bootstrap (the glove) and the open-seam that drives it.
 import { makeOpen } from "../floor/adapter/open-seam.mjs";
 import { mintInstall } from "../floor/adapter/install.mjs";
 import { generateIdentity } from "../floor/adapter/sign.mjs";
@@ -12,8 +7,7 @@ import fs from "fs";
 let fails = 0;
 const ok = (c, m) => { if (!c) { console.error("FAIL: " + m); fails++; } else console.log("  ok: " + m); };
 
-// A fake embed: iframe a bottle → { client, teardown }. The client's invoke serves `install` (the pre-minted
-// manifest) and a canned `git.log` frame — the same port the delivered client drives back through.
+// A fake embed: iframe a bottle → { client, teardown }.
 function fakeEmbed(manifest, opFrames = {}) {
   const state = { torn: false, url: null, calls: [] };
   const embed = (url) => {

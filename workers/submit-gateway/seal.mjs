@@ -1,10 +1,4 @@
-// The SEAL (docs/sealed-credential.md): an asker's own token, AEAD-encrypted under the Tell's
-// sealing secret TOGETHER WITH ITS BINDING, handed back as ciphertext to travel in the poll's
-// routing. No token database anywhere — the storage is the artifact. WebCrypto AES-256-GCM so
-// the same module runs in the worker, in bin/seal-credential, and in tests.
-//
-// Wire form: sc1.<b64url iv>.<b64url ciphertext>   Plaintext: JSON { token, repo, issue,
-// pile, poll, minted_at } — the binding the worker refuses on before the token is ever used.
+// The SEAL (docs/sealed-credential.md).
 const te = new TextEncoder(), td = new TextDecoder();
 const b64u = (u8) => btoa(String.fromCharCode(...u8)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const unb64u = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));

@@ -1,11 +1,5 @@
 #!/usr/bin/env bash
-# Test bin/judge-via-judgement's TRANSFORM against a STUB engine. The real judgement/bin/judge is
-# exercised in the judgement repo; this proves the ADAPTER's own responsibility: the Tell seam
-# {record, constitution} maps to judgement's {constitution_a, constitution_b, subject, guidance};
-# the verdict maps back and `confidence` is dropped; and the honest default (needs-judgment) holds
-# whenever the engine is absent or misbehaves. Runs fully offline, no judgement checkout required.
-#
-#   test/judge-via-judgement.test.sh
+# Test bin/judge-via-judgement's TRANSFORM against a STUB engine.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"; cd "$root"
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
@@ -14,8 +8,7 @@ ok()   { echo "  ok: $*"; }
 adapter="$root/bin/judge-via-judgement"
 [ -x "$adapter" ] || fail "bin/judge-via-judgement is not executable"
 
-# A stub engine: captures what it received (so we can assert the input map) and returns a
-# verdict+reason+confidence (so we can assert the output map).
+# A stub engine: captures what it received (so we can assert the input map) and returns a verdict+reason+confidence.
 export STUB_CAPTURE="$work/capture.json"
 cat > "$work/stub" <<'EOF'
 #!/usr/bin/env bash
@@ -67,9 +60,7 @@ out4="$(printf '%s' "$seam" | JUDGEMENT_JUDGE="$work/rej" "$adapter")"
 [ "$(jq -r '.verdict' <<<"$out4")" = "reject" ] && [ "$(jq -r '.reason' <<<"$out4")" = "off-topic" ] || fail "a real reject must pass through"
 ok "a reject verdict passes through unchanged"
 
-# 6. LIVE: if the .judge-engine submodule is checked out, drive the adapter against the REAL
-# judgement/bin/judge. Without agent credentials the engine honestly returns needs-judgment — so we
-# assert only that the plumbing yields a VALID verdict and drops confidence (the real end-to-end path).
+# 6. LIVE: if the .judge-engine submodule is checked out, drive the adapter against the REAL judgement/bin/judge.
 if [ -f "$root/.judge-engine/bin/judge" ]; then
   live="$(printf '%s' "$seam" | JUDGEMENT_JUDGE="$root/.judge-engine/bin/judge" "$adapter")"
   lv="$(jq -r '.verdict' <<<"$live")"

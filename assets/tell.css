@@ -1,5 +1,4 @@
-/* Tell — sparse landing shell. The page is intentionally minimal: it is the
-   surface a poll's QR code lands on, before any reply is composed. */
+/* Tell — sparse landing shell. The page is intentionally minimal. */
 
 :root {
   --bg: #faf9f7;
@@ -45,9 +44,7 @@ main a { color: var(--accent); }
 .tell-empty { margin: 0; color: var(--muted); }
 .tell-loaded { margin: 0 0 .6rem; font-weight: 600; }
 
-/* The landing now FORWARDS to anecdote.channel (the answer runtime); the only control it renders is the
-   "Continue" link. The former composer styles (question / options / write-in / receipt rows) moved to
-   anecdote along with the render+submit logic. See index.md and docs/answer-runtime.md. */
+/* The landing now FORWARDS to anecdote.channel (the answer runtime). */
 .tell-opt {
   display: inline-block;
   padding: .5rem .85rem;

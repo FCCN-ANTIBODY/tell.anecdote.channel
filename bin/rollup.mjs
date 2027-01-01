@@ -1,9 +1,5 @@
 #!/usr/bin/env node
-// tell.anecdote.channel/bin/rollup.mjs — the on-device port of bin/rollup (bash). Same contract, no shell:
-// jq dissolves into native JSON. Reads the authorized submissions bin/collect-submissions staged for a
-// pile under $TELL_SUBMISSIONS_DIR/<id>/ and folds them into one plaintext digest on stdout (empty stdout
-// = "nothing new"; deliver skips the pile). Byte-compatible with the bash bin except window_end (a
-// timestamp) — proven field-for-field against it in test/run.sh. Override via TELL_ROLLUP_CMD, same as bash.
+// the on-device port of bin/rollup (bash). Same contract, no shell: jq dissolves into native JSON.
 import { readdirSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";

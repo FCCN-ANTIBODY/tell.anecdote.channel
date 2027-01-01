@@ -1,7 +1,4 @@
-// Unit: floor/teardown.mjs — the enumerate-and-destroy wipe (D7): every platform surface reached and
-// destroyed through the injected window, order pinned (service worker FIRST, so nothing re-caches
-// behind the broom), failures REPORTED never swallowed, and the confirm-by-name gate exact.
-// Run: node test/teardown.test.mjs
+// Unit: floor/teardown.mjs — the enumerate-and-destroy wipe (D7).
 import { wipeOrigin, confirmTeardown, reportLines } from "../floor/teardown.mjs";
 
 let fails = 0;

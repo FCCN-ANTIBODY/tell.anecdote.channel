@@ -1,23 +1,5 @@
 #!/usr/bin/env bash
-# Author a poll — Layer 1 of docs/per-poll-registry.md: write the governing constitution for one
-# poll on one pile this Tell fronts (_data/constitutions/<pile>/<poll>.json). This is the AUTHORING
-# gesture — "a poll is a data pile with the question attached" (docs/solicitation.md). It attaches the
-# QUESTION to the pile; it does NOT mint the QR. The QR (Layer 2, bin/qr) is DEFERRED to SIGNING —
-# minting it is the act of declaring the poll shareable, so it is a separate, later step.
-#
-# The defining bit of a poll is SOLICITATION, and its signal is a PREFAB ANSWER. A multichoice poll
-# MUST carry at least one option (that signal); a payload with no prefab answer is an unsolicited
-# statement — an anecdote, not a poll.
-#
-#   bin/poll --pile ID --poll POLL --question Q
-#            [--type multichoice|open]     default: multichoice if --opts given, else open
-#            [--opts "A,B,C"]              the prefab answers — their PRESENCE makes it a solicitation
-#            [--guidance TEXT]             the rule bin/govern applies
-#            [--accept-writein]            count write-ins too (default: off for multichoice, on for open)
-#            [--round R] [--opens ISO] [--closes ISO] [--one-per respondent]
-#            [--out PATH|-]                default: _data/constitutions/<pile>/<poll>.json ; "-" = stdout
-#
-# Prints the path written (or the JSON, for --out -) and the deferred next step (sign -> bin/qr).
+# Author a poll — Layer 1 of docs/per-poll-registry.md.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 repo="$(cd "$here/.." && pwd)"
@@ -85,8 +67,7 @@ doc="$(jq -n \
   --argjson lifecycle "$lifecycle" \
   '{pile:$pile, poll:$poll, type:$type, text:$text, options:$options, accept_writein:$aw, guidance:$guidance, lifecycle:$lifecycle}')"
 
-# Notice (never fail) whether the pile is registered — the question attaches now; the pile enters the
-# registry through its own handshake, separately (bin/register / register-exchange).
+# Notice (never fail) whether the pile is registered — the question attaches now.
 if [ -f "$repo/_data/piles.yml" ] && ! grep -qE "id:[[:space:]]*\"?${pile}\"?([[:space:]]|\"|$)" "$repo/_data/piles.yml"; then
   echo "bin/poll: note — pile '$pile' is not yet in _data/piles.yml; it enters the registry via its handshake PR (bin/register / register-exchange)." >&2
 fi

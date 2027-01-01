@@ -19,7 +19,7 @@ pile registers *to a Tell*; a Tell registers *to Atlas(es)*.
    deferred backlog. Roadmapping does *not* live in issues; it lives in the documents
    (`ROADMAP.md` in `notes/`, civic-node `VISION.md`), off the public issue surface.
 3. **The deferred half lives in one place** — civic-node
-   [`OPEN-QUESTIONS.md`](https://github.com/FCCN-ANTIBODY/civic-node/blob/main/OPEN-QUESTIONS.md).
+   [`OPEN-QUESTIONS.md`](https://github.com/DiscoveryWritten/notes/blob/civic-node/civic-node/study/OPEN-QUESTIONS.md).
    Record a deferral there rather than threading a caveat through the law or the spec.
 4. **The law, then the wire.** `CONSTITUTION.md` binds what Tell does; `CONTRACT.md` pins the
    wire; `notes/` holds the shaping notes (solicitation — what a poll *is* and who frames one;
@@ -86,3 +86,6 @@ Design notes, research, plans and experiments go in `notes/`, not in this repo. 
 you write. `update = none` keeps CI, and anyone who mounts this repo, from trying to fetch it.
 
 A comment or a data file here that names `docs/x.md` or `notes/x.md` means the file of that name in `notes/tell.anecdote.channel/study/`.
+
+Comments in code and config are one line. Anything longer goes in `notes/tell.anecdote.channel/comments/`, one note per source file at
+the same path, which is where the long comments that used to be here went.

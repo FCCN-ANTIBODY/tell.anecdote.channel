@@ -1,30 +1,5 @@
 #!/usr/bin/env bash
-# Delegated constitutional acceptance — runs AFTER bin/collect-submissions and BEFORE the
-# digest is sealed. For every staged submission it finds THIS pile's per-poll constitution
-# (_data/constitutions/<pile>/<poll>.json) and judges the answer against it. Because the staged
-# answer is still the public Issue's plaintext, NO decryption key is involved: Tell judges
-# only what it can already read.
-#
-# It does not withhold data. It ATTACHES a verdict to each staged record — `governed`,
-# `govern_reason`, `constitution_sha` — so bin/rollup carries the verdict into the sealed
-# digest and the pile receives every authorized answer already judged (and is free to
-# re-judge at its own boundary). It also emits a public transparency report tying each
-# verdict to the rule in force and the Issue that carried it.
-#
-# Alongside the verdict it attaches a `voucher` (bin/vouch, or $TELL_VOUCH_CMD) — Tell's
-# measurement of how strongly the record's location/source claims are real. The FULL
-# voucher rides sealed with the record (bin/rollup → bin/deliver); the public report carries
-# only a coarse, non-identifying projection (gradient/confidence/source-kind, never value).
-#
-# Multichoice option-matches are accepted mechanically; everything else goes to the judge
-# (bin/judge, or $TELL_JUDGE_CMD). A poll with no constitution is `held` (delivered unjudged).
-#
-#   bin/govern [--stage DIR] [--constitutions DIR]
-#     STAGE holds <pile>/<number>.json files written by bin/collect-submissions.
-#
-# Outputs:
-#   <stage>/<pile>/<number>.json               annotated in place with the verdict
-#   reports/govern-<stamp>.json                the transparency report (publishable)
+# Delegated constitutional acceptance — runs AFTER bin/collect-submissions and BEFORE the digest is sealed.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 . "$here/pile-lib.sh"
@@ -81,8 +56,7 @@ for f in "$stage"/*/*.json; do
   printf '%s' "$rec" | jq --arg v "$verdict" --arg r "$reason" --arg csha "$csha" --argjson voucher "$voucher" \
     '. + {governed:$v, govern_reason:$r, constitution_sha:$csha, voucher:$voucher}' > "$f.tmp" && mv "$f.tmp" "$f"
 
-  # The public report carries the verdict and a COARSE voucher projection — gradient,
-  # confidence and source-kind only, never the (possibly exact) location value.
+  # The public report carries the verdict and a COARSE voucher projection.
   entries="$(printf '%s' "$entries" | jq \
     --argjson rec "$rec" --arg v "$verdict" --arg r "$reason" --arg rule "$rule" --arg csha "$csha" \
     --argjson voucher "$voucher" '

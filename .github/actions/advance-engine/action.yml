@@ -43,8 +43,7 @@ runs:
 
     - name: Build tell at latest (gate)
       id: build
-      # Committed binstub, same invocation as tell's own deploy.yml: bare
-      # `bundle exec jekyll` fails to resolve under the pinned Bundler.
+      # Committed binstub, same invocation as tell's own deploy.yml.
       run: bin/jekyll build --trace
       working-directory: .tell-engine
       continue-on-error: true
@@ -63,10 +62,7 @@ runs:
         git diff --quiet .tell-engine || {
           git add .tell-engine
           git commit -m "ci: roll tell forward to $TELL_LATEST_SHA [skip ci]"
-          # Race-safe push: the workspace updater advances journal/atlas/tell
-          # pins in parallel jobs that all push to main. Each job stages only its
-          # own submodule path, so a concurrent advance is always a conflict-free
-          # rebase. Retry the push on rejection.
+          # Race-safe push: the workspace updater advances journal/atlas/tell pins in parallel jobs that all push…
           pushed=
           for attempt in 1 2 3 4 5; do
             if git push origin main; then pushed=1; break; fi

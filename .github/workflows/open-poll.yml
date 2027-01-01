@@ -1,11 +1,6 @@
 name: "Federate · open poll (canonical issue)"
 
-# Make a poll answerable by opening its CANONICAL issue — the one thread every response comments
-# onto (then mint a comment-mode QR with --canonical <this number>). The comment ordinal is free,
-# verifiable, contemporaneous cohort metadata. See docs/issue-ingress.md.
-#
-# Output: the canonical issue number (in the run summary). Feed it to the "mint QR" workflow's
-# `canonical` input with `mode: comment`.
+# Make a poll answerable by opening its CANONICAL issue — the one thread every response comments onto.
 
 on:
   workflow_dispatch:

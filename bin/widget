@@ -1,26 +1,5 @@
 #!/usr/bin/env bash
 # Render the DATA-FILLED Tell widget fragment from a civic node's own identity.
-#
-# Counterpart to widget/public.html — which is the baked BASELINE (a static shell with
-# a DORMANT postMessage API and NO data, refreshed only by bumping this submodule's
-# pin). This build is meant to run from the WORKSPACE root, where a civic node carries
-# its identity as files, and emit the SAME anecdote-widget fragment — same classes,
-# same `anecdote:widget:` postMessage contract, so a host can't tell which build it
-# received — but populated with THIS node's geo-stamped locator QR.
-#
-#   bin/widget --atlas MONIKER --scope STATE [--tell MONIKER] \
-#              [--hub https://tell.anecdote.channel] [--out -|PATH] [--updated YYYY-MM-DD]
-#
-# The QR carries a STATELESS LOCATOR — no token, no poll. Contrast bin/qr, which mints
-# a poll-scoped token bound to {pile,poll,round}: there the token IS the authorization.
-# Here the code only hands the node's geo-LESS stem
-#       <tell>.<atlas>
-# to the hub, which fills the SCANNER's geo state and redirects to
-#       <tell>.<atlas>.<state>.anecdote.channel
-# Scanned in the node's home state (--scope) it resolves; scanned elsewhere the hub
-# returns not-found unless the idea has gone portable. qrencode bakes the QR as inline
-# SVG (no runtime JS, no external request); absent qrencode the fragment degrades to a
-# plain text link so a node build never breaks on a missing tool.
 set -euo pipefail
 
 tell="tell"; atlas=""; scope=""; hub="https://tell.anecdote.channel"; out="-"; updated=""
@@ -40,9 +19,7 @@ done
   exit 1
 }
 
-# Each moniker becomes a DNS label in the resolved host, so constrain it to the DNS
-# label charset — a moniker can then only ever form a hostname segment, never inject
-# extra path/query (mirrors bin/qr's --repo sanitize guard).
+# Each moniker becomes a DNS label in the resolved host, so constrain it to the DNS label charset.
 for pair in "tell:$tell" "atlas:$atlas" "scope:$scope"; do
   name="${pair%%:*}"; val="${pair#*:}"
   printf '%s' "$val" | grep -Eq '^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?$' \
@@ -57,8 +34,7 @@ hub_host="${hub#http://}"; hub_host="${hub_host#https://}"; hub_host="${hub_host
 locator="${hub%/}/?node=${stem}&home=${scope}"
 locator_attr="${locator//&/&amp;}"   # &-escape for an HTML attribute
 
-# Bake the QR as inline SVG: drop the XML prolog, the generator comment, and the fixed
-# cm sizing (the panel sizes it via CSS). Degrade to a text link without qrencode.
+# Bake the QR as inline SVG: drop the XML prolog, the generator comment, and the fixed cm sizing.
 qr_block() {
   if command -v qrencode >/dev/null 2>&1; then
     printf '<figure class="anecdote-widget__qr" role="img" aria-label="QR code linking to this node'"'"'s Tell">\n'

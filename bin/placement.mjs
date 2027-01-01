@@ -1,14 +1,5 @@
 #!/usr/bin/env node
-// tell.anecdote.channel/bin/placement.mjs — PLACEMENT (docs/multitenancy.md, brick 2). Pure policy over the
-// per-tenant accounting (brick 1, bin/tenants.mjs): decide, for each tenant, POOLED (bin-packed with others
-// into a shared repo up to a fixed bucket) or SILOED (its own repo). This is fixed-bucket scheduling with a
-// graduation escape hatch — a tenant too big to share, or already spilling its bucket, is siloed; the rest
-// are packed first-fit-decreasing. No git, no crypto: it reads a tell.tenants/v1 report and emits a plan.
-//
-//   bin/tenants.mjs --dir REPO | bin/placement.mjs [--pool-bytes N] [--pool-blocks N] [--silo-frac F]
-//
-// The plan (tell.placement/v1) is the placement-ledger content (civic-node #94): pools with their fill and
-// headroom, silos with their reason, and a flat placement per tenant. Deterministic under TELL_PLACEMENT_AT.
+// PLACEMENT (docs/multitenancy.md, brick 2).
 import { readFileSync } from "node:fs";
 
 let poolBytes = 5 * 1024 * 1024, poolBlocks = 1000, siloFrac = 0.5;
@@ -27,8 +18,7 @@ if (report.schema !== "tell.tenants/v1") { process.stderr.write("tell: placement
 const present = report.tenants.filter((t) => t.present);
 const siloCapBytes = siloFrac * poolBytes, siloCapBlocks = siloFrac * poolBlocks;
 
-// A tenant is siloed if it is too big to share a pool efficiently (its footprint exceeds the silo cap) or
-// it is already over its own bucket (it outgrew pooling). Everything else is a pooling candidate.
+// A tenant is siloed if it is too big to share a pool efficiently.
 const silos = [], candidates = [];
 for (const t of present) {
   const reason = t.over ? "over its bucket (outgrew pooling)"

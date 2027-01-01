@@ -1,11 +1,6 @@
 name: "Publish · site"
 
-# Cadence, not chatter: deliveries and merges land as ordinary commits, and the
-# site publishes on a 6-hour window — only if the tree actually moved since the
-# last deploy (the moving `pages-deployed` tag marks what's live). Manual
-# dispatch deploys unconditionally. Branch pushes only VALIDATE the build (a PR
-# can't break Jekyll silently); they never deploy, and main pushes trigger
-# nothing here at all — the window picks them up.
+# Cadence, not chatter: deliveries and merges land as ordinary commits, and the site publishes on a 6-hour window.
 on:
   push:
     branches-ignore: [main]
@@ -60,8 +55,7 @@ jobs:
           bundler-cache: true
 
       - name: Build site
-        # Use the committed binstub: bare `bundle exec jekyll` fails to resolve
-        # the executable under the Bundler version pinned in Gemfile.lock.
+        # Use the committed binstub: bare `bundle exec jekyll` fails to resolve the executable under the Bundler…
         run: bin/jekyll build --trace
 
       - uses: actions/upload-pages-artifact@v3

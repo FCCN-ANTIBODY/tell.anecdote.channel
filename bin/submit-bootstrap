@@ -1,22 +1,5 @@
 #!/usr/bin/env bash
-# Provision this Tell's SUBMISSION credential — the GitHub token that lets a respondent with no GitHub
-# account post an answer into this Tell's mailbox (docs/submission-credential.md). Sibling of
-# bin/boundary-bootstrap, but CAPTURE/INSTALL/VALIDATE rather than generate: a GitHub PAT cannot be minted
-# by a script, so this guides you to create the correctly-scoped one, stores it as THIS repo's secret
-# TELL_POST_TOKEN, and confirms it can reach this repo.
-#
-# THE SCOPE IS THE WHOLE POINT. The token is PUBLIC by design (it rides in a public QR; docs/…), so its only
-# defense is scope: a FINE-GRAINED PAT with `Issues: Read and write` on THIS ONE REPO and nothing else. Its
-# blast radius is "create issues on one already-public repo," and the `tok` HMAC (bin/authz) still gates
-# whether any such issue is ADMITTED. The apex domain owner holds none of this — every Tell provisions its own.
-#
-#   bin/submit-bootstrap                       # print how to create the PAT, then re-run with it
-#   bin/submit-bootstrap --token-file tok.txt  # capture from a file, validate, set the repo secret
-#   echo "$PAT" | bin/submit-bootstrap         # capture from stdin
-#   bin/submit-bootstrap --token-file tok --no-secrets   # validate + print how to set it yourself
-#   bin/submit-bootstrap --repo OWNER/NAME ...            # override repo detection
-#
-# Requires: gh, git. The token is read from --token-file / stdin / $TELL_POST_TOKEN and never echoed.
+# Provision this Tell's SUBMISSION credential.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"; repo_dir="$(cd "$here/.." && pwd)"; cd "$repo_dir"
 

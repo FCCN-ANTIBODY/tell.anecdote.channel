@@ -1,26 +1,12 @@
 #!/usr/bin/env bash
-# Core of the `register` composite action. Runs in the CONSUMER's checkout: it reads the
-# consumer's OWN Tell identity (tell.yml) and published fingerprint (keys/tell.fpr), then
-# opens a consent PR that lists THAT Tell on the Atlas — signed with the consumer's own
-# delivery-signer key. The bundled bin/register is the CODE; the identity is the consumer's
-# DATA. (Mirrors the code-vs-data split the deliver action makes for the pile registry.)
-#
-# Inputs arrive as env (set by action.yml):
-#   ATLAS_REPO        the Atlas to register with
-#   GH_TOKEN          Contents+PR write on the Atlas (blank => print the entry to paste)
-#   TELL_SIGNER_KEY   ssh private delivery-signer key (blank => unsigned, with a warning)
-#   TELL_YML          identity path in the workspace (default tell.yml)
-#   TELL_FPR_FILE     fingerprint path in the workspace (default keys/tell.fpr)
-#   TELL_BIN          dir holding the bundled register script (defaults to this action's)
+# Core of the `register` composite action.
 set -euo pipefail
 
 action_dir="$(cd "$(dirname "$0")" && pwd)"
 REG="${TELL_BIN:-$action_dir/../../../bin}/register"
 [ -x "$REG" ] || { echo "::error::register code not found at $REG"; exit 1; }
 
-# DATA resolves to the CALLING repo's workspace (this step's CWD) — never the action's
-# checkout. Fail closed if the consumer has no identity of their own: better to stop than
-# to silently register the bundled template's Tell.
+# DATA resolves to the CALLING repo's workspace (this step's CWD) — never the action's checkout.
 : "${TELL_YML:=tell.yml}"; : "${TELL_FPR_FILE:=keys/tell.fpr}"
 [ -f "$TELL_YML" ] || { echo "::error::no Tell identity at '$TELL_YML' in the calling repo — add your own tell.yml; refusing to register another Tell's identity"; exit 1; }
 [ -f "$TELL_FPR_FILE" ] || { echo "::error::no signer fingerprint at '$TELL_FPR_FILE' — run bin/tell-bootstrap and commit keys/tell.fpr"; exit 1; }

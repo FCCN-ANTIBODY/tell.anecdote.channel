@@ -1,15 +1,4 @@
-// test/teardown-ui.test.mjs — "IF WE WANT A BLANK STATE, WE NEED TO KNOW WE CAN MAKE A BLANK STATE."
-// The D7 teardown, proven the only way that counts: fill EVERY storage surface a name-origin can hold
-// (the vault, extra web storage, an IndexedDB, a CacheStorage cache, an OPFS file, the floor's own
-// service-worker registration), drive the SHIPPED room's wipe gesture — the confirm-by-name gate, the
-// button, the report — and then measure blankness FROM OUTSIDE THE PAGE, over the CDP Storage domain:
-// the browser itself must say the origin's usage reached zero. Then reload: the name serves the same
-// blank first-question room any never-visited name gets, and the vault holds nothing. Wipe ≠ broken —
-// mint condition, still functional.
-//
-//   ANECDOTE_REPO=path/to/anecdote.channel  node test/teardown-ui.test.mjs
-//
-// Skips cleanly without the sibling checkout, a Chromium, or the 443 bind.
+// "IF WE WANT A BLANK STATE, WE NEED TO KNOW WE CAN MAKE A BLANK STATE."
 import { existsSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { join, dirname } from "node:path";
@@ -93,9 +82,6 @@ const ran = await withPage({ chromium, tls: true, origins }, async (page, { serv
      "the report names every destruction, surface by surface");
 
   // ---- blankness, measured from OUTSIDE the page ------------------------------------------------
-  // (The in-page probe deliberately does NOT touch OPFS — even opening getDirectory() re-creates the
-  // origin's file-system root bucket, un-blanking what was just wiped. The CDP measurement below is
-  // the OPFS proof: its file_systems bucket must read zero.)
   const inPage = await page.eval(`(async () => ({
     vault: localStorage.length, session: sessionStorage.length,
     dbs: (await indexedDB.databases()).length, cacheNames: await caches.keys(),
@@ -104,9 +90,7 @@ const ran = await withPage({ chromium, tls: true, origins }, async (page, { serv
   ok(inPage.vault === 0 && inPage.session === 0 && inPage.dbs === 0 && inPage.cacheNames.length === 0
      && inPage.sw === 0,
      "in-page, every surface reads empty: " + JSON.stringify(inPage));
-  // A pending unregister holds the service worker's own bytes until its last client leaves — real
-  // browser semantics, and honest: full blankness lands the moment the room is left. Leave, then
-  // poll the (eventually-consistent) quota meter until it settles.
+  // A pending unregister holds the service worker's own bytes until its last client leaves.
   await page.goto("about:blank");
   const bucketsOf = (u) => Object.fromEntries(u.breakdown.map((b) => [b.storageType, b.usage]));
   let after = await page.usage(ORIGIN);
@@ -119,11 +103,7 @@ const ran = await withPage({ chromium, tls: true, origins }, async (page, { serv
   const buckets = bucketsOf(after);
   ok(buckets.file_systems === 0 && buckets.cache_storage === 0 && buckets.service_workers === 0,
      "the browser says every platform-reachable bucket reads ZERO (was " + before.usage + " bytes): " + JSON.stringify(buckets));
-  // What remains is BENEATH the platform's reach: Chromium keeps a few KB of LevelDB tombstones for a
-  // deleted IndexedDB until compaction — the data is gone (enumeration reads empty above), the physical
-  // artifact is the backend's. This is the layered guarantee D7 names: the page wipes everything the
-  // platform exposes; the browser's own root-level clear (site settings) covers the substrate — proven
-  // here via the same CDP call that clear performs.
+  // What remains is BENEATH the platform's reach.
   ok(buckets.indexeddb < 4096, "any residue is backend tombstones, smaller than the data that was stored: " + buckets.indexeddb + " bytes");
   await page.clearOrigin(ORIGIN);
   let rooted = await page.usage(ORIGIN);

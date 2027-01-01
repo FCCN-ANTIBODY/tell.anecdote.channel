@@ -4,23 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Floor</title>
-  <!--
-    The Floor (anecdote.channel#93): a barren template Tell builds and publishes.
-    Served IDENTICALLY on every <name>.tell.anecdote.channel — one canonical GitHub
-    Pages site that the wildcard names mask onto. The server has no obligations
-    other than delivering this one page; it is not smart enough to be attacked.
-
-    The name is a KEY, not an address: each hostname is its own hermetic browser
-    origin, so making up a name mints a private local vault. By convention the
-    name is the slug of the user's own data-pile (anecdote://data/<name>) — a
-    PRIVATE repo, never deployed, never addressable. Its questions enter the room
-    only by the owner's own gesture (pasted from cold storage, or created here).
-
-    Deliberately self-contained (no mother-host stylesheet, no third-party bytes,
-    no fetches): this page + floor.mjs + sw.js are the entire origin. The one
-    outward surface is the iframe, fixed on vanilla Tell — the dumb-shell posture
-    from anecdote.channel#92 ("binding the queen").
-  -->
+  <!-- The Floor (anecdote.channel#93): a barren template Tell builds and publishes. -->
   <style>
     :root { color-scheme: light dark; }
     body { margin: 0; font: 16px/1.5 system-ui, sans-serif; display: flex; flex-direction: column; min-height: 100vh; }
@@ -28,8 +12,7 @@
              display: flex; gap: .75rem; align-items: baseline; flex-wrap: wrap; }
     header code { font-size: .95rem; opacity: .8; }
     main { flex: 1; display: flex; flex-direction: column; }
-    /* The pile view: a scrolling panel of this pile's questions beside the Tell stage.
-       One page, no navigation — picking a question just re-aims the iframe. Stacks on narrow. */
+    /* The pile view: a scrolling panel of this pile's questions beside the Tell stage. */
     #viewer { display: none; flex: 1; flex-direction: column; min-height: 60vh; }
     #panel { overflow-y: auto; max-height: 30vh; border-bottom: 1px solid color-mix(in srgb, currentColor 25%, transparent); }
     #panel button { display: block; width: 100%; margin: 0; padding: .5rem 1rem; text-align: left;
@@ -78,20 +61,10 @@
     <div id="teardown"></div>
   </main>
   <script type="module">
-    // The service worker is registered RELATIVE so the same bytes work in both
-    // placements: at /floor/ on the mother host (scope /floor/) and at / on the
-    // canonical Floor site every wildcard name masks onto (scope /).
-    // Every wildcard path serves this one page, so at a storage-adapter path (/storage/.<adapter>) the page
-    // sits several segments deep — but its assets live at the APP ROOT (this page's own directory: "/" on the
-    // canonical site, "/floor/" on the mother host). Derive that root by dropping a trailing storage facet, so
-    // module + service-worker paths resolve to the real files instead of the wildcard-masked page.
+    // The service worker is registered RELATIVE so the same bytes work in both placements.
     const base = location.pathname.replace(/\/storage\/\.[a-z0-9-]+\/?$/, "/").replace(/[^/]*$/, "") || "/";
     if ("serviceWorker" in navigator) navigator.serviceWorker.register(base + "sw.js", { type: "module" }).catch(() => {});
-    // A /storage/.<adapter> load makes this page a storage CONSUMER. Build the `open` seam from the canonical
-    // platform key (floor/adapter/platform-key.mjs — mirrored from anecdote.channel/composer, one source of
-    // truth) so the adapter can iframe the engine's bottle, install its client, verify it against the pin, and
-    // drive it. With no key the seam is null and the adapter reaches for nothing — the safe default; a plain
-    // pile load never touches this. The adapter modules load lazily.
+    // A /storage/.<adapter> load makes this page a storage CONSUMER.
     (async () => {
       const m = await import(base + "floor.mjs");
       let open = null, teardown = null, reader = null;
@@ -99,10 +72,7 @@
         const [{ makeOpen }, { PLATFORM_KEY }] = await Promise.all([import(base + "adapter/open-seam.mjs"), import(base + "adapter/platform-key.mjs")]);
         open = makeOpen({ platformKey: PLATFORM_KEY });
       } else {
-        // The pile room carries its own destroy gesture (D7 teardown — enumerate every storage
-        // surface and wipe; the blank state is real) and its reader seam (D8 — embed this device's
-        // keeper and receive the CAPABILITY, never the key). Loaded lazily, still fetch-free: same
-        // origin modules; the keeper embed is an iframe, the room's one kind of outward surface.
+        // The pile room carries its own destroy gesture.
         teardown = await import(base + "teardown.mjs");
         const pc = await import(base + "adapter/probe-client.mjs");
         reader = {
@@ -110,10 +80,7 @@
           invoke: (client, op, input, opts) => client.invoke(op, input, opts),
         };
       }
-      // The boot's outcome (role, engine, and — in adapter role — the open seam's handle) lands on
-      // globalThis so an operator's devtools, or a harness driving this real page, can SEE the dispatch
-      // resolve instead of inferring it. Observability only: holding the object grants nothing beyond
-      // what the page already wired.
+      // The boot's outcome (role, engine, and — in adapter role — the open seam's handle) lands on globalThis…
       globalThis.__FLOOR_BOOT__ = m.boot(document, location, { open, teardown, reader });
     })();
   </script>

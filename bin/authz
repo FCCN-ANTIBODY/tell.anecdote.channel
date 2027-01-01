@@ -1,22 +1,5 @@
 #!/usr/bin/env bash
-# The EJECTED authorization check. Decides whether a submission is authorized. Default:
-# verify the QR's HMAC token, which binds {pile, poll, round}, against the per-pile key
-# derived from TELL_QR_SECRET, and that the pile is one this Tell fronts.
-#
-# Contract: read ONE submission as JSON on stdin, e.g.
-#   {"pile":"cd04-q1","poll":"budget","round":"1","type":"open","asker":"…","tok":"…"}
-# exit 0 = authorized, 1 = rejected (reason on stderr). Reading the whole object (not
-# just the bound fields) lets a TELL_AUTHZ_CMD override apply richer, type/asker-aware
-# rules (rate, dedup, geo, one-reply, sensor checks, …) — that is where the "etc" lives.
-#
-# Needs TELL_QR_SECRET. Optional TELL_ALLOWED_ROUND pins a single open round globally
-# (coarse; per-poll expiry is a deferred registry concern).
-#
-# Provenance: if the submission carries the signed QR payload (`qr`), its signature is
-# verified against accepted signers (TELL_SIGNERS, default keys/tell.signers; principal
-# `tell`, namespace tell-poll) and bound to the submission by its token — the worth-
-# processing gate. TELL_REQUIRE_SIG=1 also rejects unsigned submissions. See
-# docs/qr-provenance.md.
+# The EJECTED authorization check. Decides whether a submission is authorized.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 . "$here/tell-lib.sh"
@@ -41,11 +24,7 @@ fi
 
 tl_verify "$TELL_QR_SECRET" "$pile" "$poll" "$round" "$tok" || reject "bad token"
 
-# Provenance gate. The token above authorizes a reply into THIS Tell's mailbox; if the
-# submission also carries the signed QR payload (`qr`), the poll's signature must verify
-# against an accepted signer before it is worth processing — proof of WHERE the poll came
-# from, registry-free (see docs/qr-provenance.md). Default: verify-if-present (an unsigned
-# submission still passes on the token alone). TELL_REQUIRE_SIG=1 also rejects unsigned ones.
+# Provenance gate. The token above authorizes a reply into THIS Tell's mailbox.
 qr="$(get qr)"
 if [ -n "$qr" ]; then
   command -v ssh-keygen >/dev/null 2>&1 || reject "cannot verify signature (no ssh-keygen)"

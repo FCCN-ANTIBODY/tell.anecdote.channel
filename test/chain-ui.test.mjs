@@ -1,15 +1,4 @@
-// test/chain-ui.test.mjs — THE PUPPETED CHAIN, end to end in one real Chromium: a data-pile's room
-// (the Floor at a made-up <name>.tell.anecdote.channel) puppets the one answer layout by pointing its
-// stage at vanilla Tell, exactly the way a QR would; Tell renders its tokenless PREVIEW branch for the
-// Floor, and forwards a live (tok-bearing) query VERBATIM to the runtime, anecdote.channel/poll.html,
-// where the powerless data: chamber composes the reply. Three repos' shipped bytes, three real
-// origins, one browser — this is the seam the whole "config UI reuses the answer UI" story crosses.
-//
-//   ANECDOTE_REPO=path/to/anecdote.channel  node test/chain-ui.test.mjs
-//
-// Tell's landing is a Jekyll page, so the suite builds this repo's site with anecdote.channel's
-// jekyll-enough (the offline-origin build) and serves THAT — the same bytes a deploy would publish.
-// Skips cleanly when the sibling checkout, a Chromium, or the 443 bind is unavailable.
+// THE PUPPETED CHAIN, end to end in one real Chromium: a data-pile's room.
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { join, dirname, relative } from "node:path";

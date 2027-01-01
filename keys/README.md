@@ -196,7 +196,7 @@ The constellation-level continuation of this trajectory — multi-tenant custody
 credentials, phone-native provisioning — is pinned in civic-node
 [`docs/TENANCY.md`](https://github.com/FCCN-ANTIBODY/civic-node/blob/main/docs/TENANCY.md), with
 the unbuilt parts tracked at
-[`OPEN-QUESTIONS.md` §P](https://github.com/FCCN-ANTIBODY/civic-node/blob/main/OPEN-QUESTIONS.md).
+[`OPEN-QUESTIONS.md` §P](https://github.com/FCCN-ANTIBODY/civic-node/blob/424c81708e32866ff1ecf3eac1835eb881aa3c21/OPEN-QUESTIONS.md).
 
 ---
 

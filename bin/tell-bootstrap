@@ -1,18 +1,5 @@
 #!/usr/bin/env bash
-# One-time Tell operator setup for the inbound digest channel. Generates the two
-# keys deliver.yml needs, stores their PRIVATE halves as repo secrets, publishes
-# the signer's PUBLIC half for piles to pin, and commits that public material.
-#
-# There is no GitHub App: these are ordinary keys an operator holds. Running this a
-# second time refuses to clobber an existing committed signer unless --force (a new
-# signer means every pile must re-pin — see keys/README.md).
-#
-#   bin/tell-bootstrap [--force] [--no-secrets] [--no-commit]
-#     --force        rotate even if keys/tell.pub already exists (piles must re-pin)
-#     --no-secrets   skip `gh secret set` (just print what to set, for manual/CI setup)
-#     --no-commit    generate + publish locally but don't git commit/push
-#
-# Requires: ssh-keygen, age-keygen, age, git. `gh` only for --no-secrets-less runs.
+# One-time Tell operator setup for the inbound digest channel.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 repo="$(cd "$here/.." && pwd)"

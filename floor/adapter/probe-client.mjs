@@ -1,14 +1,4 @@
-// floor/adapter/probe-client.mjs — the CONSUMER half of the probe transport, focused for the floor.
-//
-// The floor-as-adapter is a powerless CLIENT: it iframes an engine bottle and asks. So this vendors only the
-// consumer subset of anecdote.channel/composer/probe-line.mjs + git-enough/bottle.mjs embedBottle — the
-// message constants, the request/cancel builders, connectProbeLine (the client), and embedBottle (iframe a
-// bottle by URL and get a connected client). It deliberately DROPS the powerful serve side (elevatedSession /
-// serveProbeLine / spawnChamber) and its authorize/consent import: a consumer holds no gate, so it carries no
-// gate code. The wire shapes here must stay byte-faithful to the source (see floor/adapter/MIRROR.md).
-//
-// The one outward surface stays the iframe (floor doc: "The one outward surface is the iframe") — there is no
-// fetch here; the port is a MessageChannel, the hello is postMessage.
+// the CONSUMER half of the probe transport, focused for the floor.
 
 // Handshake (window.postMessage, before the port exists — the inverted hello):
 export const READY = "probe.line.ready/v1"; // bottle -> us: booted, awaiting my port
@@ -30,9 +20,7 @@ export function cancel({ id } = {}) {
   return { type: CANCEL, id };
 }
 
-// CLIENT: a fluent client over the port we received on {type:INIT}. Correlates frames back to their request
-// by id; resolves { frames, grantId } on the final frame, rejects on error. Byte-faithful to probe-line's
-// connectProbeLine.
+// CLIENT: a fluent client over the port we received on {type:INIT}.
 export function connectProbeLine(port, { newId } = {}) {
   const streams = new Map();
   let counter = 0;
@@ -57,9 +45,7 @@ export function connectProbeLine(port, { newId } = {}) {
   return { invoke, cancel: abort };
 }
 
-// PARENT (client) side: iframe a bottle by URL, wait for its READY, hand it a private MessagePort, and return
-// a connected probe client. Byte-faithful to git-enough/bottle.mjs embedBottle — a bottle serves whoever
-// holds its port; the consent that decides WHAT runs rides in each request. Returns { client, iframe, teardown }.
+// PARENT (client) side: iframe a bottle by URL, wait for its READY, hand it a private MessagePort, and return…
 export function embedBottle(url, { document: doc = globalThis.document, targetWindow = globalThis, mount = null, sandbox = null } = {}) {
   const iframe = doc.createElement("iframe");
   if (sandbox) iframe.setAttribute("sandbox", sandbox);

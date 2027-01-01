@@ -1,15 +1,5 @@
 #!/usr/bin/env node
-// tell.anecdote.channel/bin/tenants.mjs — PER-TENANT ACCOUNTING (docs/multitenancy.md, brick 1). A tenant
-// is a data-pile the Tell fronts; its branch is feed/<scope>/<id> (the pile pulls its verified blocks from
-// there). This measures each tenant against a FIXED BUCKET — the bounded size/traffic allowance the
-// placement policy (brick 2) will schedule over — so both the pooled and siloed models have the one
-// measurement they depend on. Size is exact and nearly free (`git rev-list --disk-usage <ref>`, reachable
-// object bytes); traffic is the delivered block count (the feed manifest's entries). No crypto, no keys.
-//
-//   bin/tenants.mjs [--dir REPO] [--budget-bytes N] [--budget-blocks N]   -> a tell.tenants/v1 report on stdout
-//
-// The report is the fixed-bucket shape: every tenant carries its usage and how much of its bucket it fills,
-// with `over` set when it spills. Deterministic under test via TELL_TENANTS_AT.
+// PER-TENANT ACCOUNTING (docs/multitenancy.md, brick 1).
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
@@ -42,9 +32,7 @@ function tenantsFromRegistry() {
 }
 
 const round = (n) => Math.round(n * 1000) / 1000;
-// Reachable object bytes (`--objects` so trees+blobs count, not just the commit). `refs` positive, `notRefs`
-// excluded. One ref → gross footprint. ref minus the others → EXCLUSIVE (what deleting just this tenant
-// frees). All refs together → the POOLED union (shared history counted once — the real disk a pool uses).
+// Reachable object bytes (`--objects` so trees+blobs count, not just the commit).
 const diskUsage = (refs, notRefs = []) => Number(git(["rev-list", "--disk-usage", "--objects", ...refs, ...notRefs.flatMap((r) => ["--not", r])]));
 
 const registry = tenantsFromRegistry().map((t) => ({ ...t, ref: `refs/heads/feed/${t.scope}/${t.id}` }));

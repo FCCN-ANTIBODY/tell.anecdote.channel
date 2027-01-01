@@ -1,17 +1,5 @@
 #!/usr/bin/env bash
-# Housekeeping for the "retain + periodic prune" custody choice. Feed branches are
-# append-only signed-commit logs (one per fronted pile); left alone they grow forever.
-# This bounds the LIVE ref while preserving the signed audit trail elsewhere.
-#
-# IMPORTANT (signatures): do NOT rebase/truncate a live branch in place — rewriting an
-# ancestor changes descendant commit hashes and invalidates their signatures. Instead
-# we ARCHIVE the intact pile-signed history to <archive-prefix><branch>@<date>, then
-# reset the live branch to a single fresh snapshot of the current artifact. (The
-# post-prune snapshot is signed by this workflow's key; subsequent placements are
-# pile-signed again. The authentic pile-signed chain lives on, in the archive ref.)
-#
-# Env (all defaulted by action.yml): KEEP_DAYS, BRANCH_PATTERN, ARCHIVE_PREFIX, REMOTE,
-# GIT_USER_NAME, GIT_USER_EMAIL.
+# Housekeeping for the "retain + periodic prune" custody choice.
 set -euo pipefail
 
 KEEP_DAYS="${KEEP_DAYS:-60}"
@@ -28,8 +16,7 @@ cutoff="$(date -u -d "-${KEEP_DAYS} days" +%s)"
 for ref in $(git for-each-ref --format='%(refname:short)' "refs/remotes/$REMOTE/$BRANCH_PATTERN"); do
   branch="${ref#$REMOTE/}"
   root_epoch="$(git log -1 --format=%ct "$ref")"
-  # Only touch branches whose newest commit predates the cutoff window;
-  # actively-updated slices are left untouched.
+  # Only touch branches whose newest commit predates the cutoff window; actively-updated slices are left untouched.
   if [ "$root_epoch" -gt "$cutoff" ]; then
     echo "skip $branch (fresh)"; continue
   fi

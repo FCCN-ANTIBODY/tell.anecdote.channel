@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-# Test bin/floor-build's PIN stamp (docs/decisions.md D1/D3): the platform pin is ENVIRONMENT-sourced, never
-# committed. No env → the mirrored slot stays null (adapter inert); a valid ANECDOTE_PLATFORM_KEY → stamped
-# into the built adapter/platform-key.mjs; a malformed one → the build FAILS. Run: test/floor-build.test.sh
+# Test bin/floor-build's PIN stamp (docs/decisions.md D1/D3).
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"; cd "$here"
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT

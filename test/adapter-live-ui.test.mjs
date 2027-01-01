@@ -1,16 +1,4 @@
-// test/adapter-live-ui.test.mjs — THE STAMPED FLOOR WEARS THE GLOVE, live. floor-ui.test.mjs proves the
-// committed default (no pin → the adapter names its engine and reaches for nothing); this suite proves the
-// OTHER half the docs promise: run `bin/floor-build` with ANECDOTE_PLATFORM_KEY in the environment (the D1
-// slot-fill), serve the BUILT site on a made-up wildcard name, and the shipped /storage/.git page — the
-// floor's own vendored adapter seam, nothing injected — embeds the engine's canonical bottle, verifies the
-// platform-signed install against the stamped pin, WEARS the delivered client, and drives real git through
-// it: a pile-shaped repo stood up inside the bottle from the floor's own page.
-//
-//   ANECDOTE_REPO=path/to/anecdote.channel  node test/adapter-live-ui.test.mjs
-//
-// The platform identity is minted in the test environment; the bottle is provisioned the honest way (the
-// inception slot stamped in the served copy). Skips cleanly without the sibling checkout, a Chromium, or
-// the 443 bind.
+// THE STAMPED FLOOR WEARS THE GLOVE, live.
 import { existsSync, readFileSync, mkdtempSync, rmSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
