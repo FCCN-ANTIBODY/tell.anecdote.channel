@@ -5,7 +5,7 @@ credential (`TELL_POST_TOKEN`, the `bin/submit-bootstrap` PAT) as a **worker sec
 the answer runtime's GitHub-API-shaped request with the credential injected server-side. The QR
 then carries only a non-secret address (`submit=`, minted by `bin/qr --submit-url`), never a token —
 this is the graduated form of the QR-embedded credential
-([`docs/submission-credential.md`](../../docs/submission-credential.md)).
+([`docs/submission-credential.md`](https://github.com/FCCN-ANTIBODY/tell.anecdote.channel/blob/957d9e93d2fd4968785d28bea4dfad4ef959c264/docs/submission-credential.md)).
 
 ## The posture, stated
 
@@ -14,7 +14,7 @@ this is the graduated form of the QR-embedded credential
   allowlist in `worker.js` narrows it further to **comments on one already-public repo's
   canonical poll issues**, defense in depth on top of GitHub's own scope boundary. The relay
   never creates an issue: `mode=issue` is retired
-  ([`docs/sealed-credential.md`](../../docs/sealed-credential.md) → "What it forces, usefully");
+  ([`docs/sealed-credential.md`](https://github.com/FCCN-ANTIBODY/tell.anecdote.channel/blob/957d9e93d2fd4968785d28bea4dfad4ef959c264/docs/sealed-credential.md) → "What it forces, usefully");
   the credential-free `issueUrl` fallback never comes here at all.
 - **Per-Tell custody.** This worker is the Tell's own, holding only its own credential — the
   central-apex jar stays rejected. A workspace hosting several Tells deploys one per Tell.

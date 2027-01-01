@@ -110,7 +110,7 @@ So Tell's transparency reports are not only an audit surface for the pile — th
 Atlas aggregates upward. Keep them well-described (`CONSTITUTION.md` → "I describe the transparency
 reports I publish").
 
-**Reporting direction (specified — see [`docs/reporting.md`](docs/reporting.md)).** A standalone Tell
+**Reporting direction (specified — see [`docs/reporting.md`](https://github.com/FCCN-ANTIBODY/tell.anecdote.channel/blob/957d9e93d2fd4968785d28bea4dfad4ef959c264/docs/reporting.md)).** A standalone Tell
 publishes **no** public report. Its *one compulsory artifact* is its **Atlas-facing delivery**, produced
 **only when it joins an Atlas** — de-identified, membership-tagged rows and their signed summaries (a
 `tell.poll.summary/v1`: `count`, coarse option tallies, verdict counts, the poll's topic; never answer
@@ -144,17 +144,17 @@ Tell-runner mints:
 - **Submission.** The QR opens the **answer runtime — `anecdote.channel/poll.html`**; this repo's
   `index.md` is a thin **verbatim forward** for QRs minted against the Tell's domain (verbatim because a
   signed poll's `sig` covers a canonical preimage — the bytes must not re-encode in transit; see
-  [`docs/answer-runtime.md`](docs/answer-runtime.md)). The runtime renders the poll and builds a fenced
+  [`docs/answer-runtime.md`](https://github.com/FCCN-ANTIBODY/tell.anecdote.channel/blob/957d9e93d2fd4968785d28bea4dfad4ef959c264/docs/answer-runtime.md)). The runtime renders the poll and builds a fenced
   ```tell``` JSON block `{schema:"tell.submission/v1", pile, poll, round, type, asker, shown_guidance,
   tok, answer}` — held **byte-identical** to what this repo's page used to emit (anecdote's
   `composer/poll-answer.test.mjs` freezes the old construction as its oracle) — plus the optional
   revocable **nonce**, a **run** id, and the full signed **anecdote** payload
-  ([`docs/issue-ingress.md`](docs/issue-ingress.md)). The reply reaches the mailbox one of two ways: the
+  ([`docs/issue-ingress.md`](https://github.com/FCCN-ANTIBODY/tell.anecdote.channel/blob/957d9e93d2fd4968785d28bea4dfad4ef959c264/docs/issue-ingress.md)). The reply reaches the mailbox one of two ways: the
   respondent's own click posts it — a pre-filled `issues/new` link, or a comment on the **canonical poll
   issue** (`bin/open-poll`); nothing phones home — or the runtime **POSTs it directly** using the
   QR-carried `TELL_POST_TOKEN`, a repo-scoped issues-only credential that is **public by design**,
   excluded from the signed canon and stripped from provenance
-  ([`docs/submission-credential.md`](docs/submission-credential.md)). `shown_guidance` is the guidance
+  ([`docs/submission-credential.md`](https://github.com/FCCN-ANTIBODY/tell.anecdote.channel/blob/957d9e93d2fd4968785d28bea4dfad4ef959c264/docs/submission-credential.md)). `shown_guidance` is the guidance
   the respondent was *shown* — informational provenance, carried to the pile. What *governs* is the
   constitution the pile delegated to Tell (`_data/constitutions/<pile>/<poll>.json`), applied below
   before sealing.
@@ -186,7 +186,7 @@ Tell-runner mints:
   direction is to judge before anything is public and seal at pickup, replacing it with a
   **direct-transfer** collector — a windowed, agent-batched submission — so unmoderated plaintext never
   waits in the open. The `bin/authz` "rate, dedup, geo, …" seam is where that pre-public judging lands.
-  See [`ROADMAP.md`](ROADMAP.md).
+  See [`ROADMAP.md`](https://github.com/FCCN-ANTIBODY/tell.anecdote.channel/blob/957d9e93d2fd4968785d28bea4dfad4ef959c264/ROADMAP.md).
 
 ## The rollup seam (what each block carries)
 

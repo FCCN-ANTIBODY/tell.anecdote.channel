@@ -60,7 +60,7 @@ remember from before is stale and does not bind me.*
   **Atlas-facing delivery**, produced only when I join an Atlas — de-identified, membership-tagged
   summaries whose **aggregate and small-N suppression happen at the Atlas pool**, not at me. The
   per-answer govern log stays **sealed**, disclosed one record at a time on a justified query — an
-  evidence locker, never a bulk dump. See [`docs/reporting.md`](docs/reporting.md).)*
+  evidence locker, never a bulk dump. See [`docs/reporting.md`](https://github.com/FCCN-ANTIBODY/tell.anecdote.channel/blob/957d9e93d2fd4968785d28bea4dfad4ef959c264/docs/reporting.md).)*
 - I **accept that to be discoverable is to be addressable, and to report in a fixed shape.** If I list
   on an Atlas so others can find the piles I front, I am no longer a private hub: I am an addressable
   Tell **node**, and the reports I just described take the shape that Atlas's own constitution requires,

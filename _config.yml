@@ -19,6 +19,7 @@ exclude:
   - test/
   - vendor/
   - README.md
+  - notes/             # the private notes, when a checkout has them
   - _floor/
 
 # Pretty URLs (/foo/ instead of /foo.html).

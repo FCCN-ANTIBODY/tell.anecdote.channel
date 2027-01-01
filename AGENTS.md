@@ -17,13 +17,12 @@ pile registers *to a Tell*; a Tell registers *to Atlas(es)*.
    `bin/` tools, and `workers/submit-gateway/`.
 2. **Open issues are urgent** — a live problem with the current implementation, ahead of the
    deferred backlog. Roadmapping does *not* live in issues; it lives in the documents
-   (`ROADMAP.md`, civic-node `VISION.md`), and design writing is moving back into repo files, off
-   the public issue surface.
+   (`ROADMAP.md` in `notes/`, civic-node `VISION.md`), off the public issue surface.
 3. **The deferred half lives in one place** — civic-node
    [`OPEN-QUESTIONS.md`](https://github.com/FCCN-ANTIBODY/civic-node/blob/main/OPEN-QUESTIONS.md).
    Record a deferral there rather than threading a caveat through the law or the spec.
 4. **The law, then the wire.** `CONSTITUTION.md` binds what Tell does; `CONTRACT.md` pins the
-   wire; `docs/` holds the shaping notes (solicitation — what a poll *is* and who frames one;
+   wire; `notes/` holds the shaping notes (solicitation — what a poll *is* and who frames one;
    qr-provenance, submission-credential, reporting, issue-ingress, per-poll-registry).
 
 ## The offline origin is the destination
@@ -78,3 +77,12 @@ whole constellation mirrors), `workers/submit-gateway/` (the kiosk POST path),
 
 House test style: `test/run.sh`, ssh-optional, dependencies near zero (`age`, `openssl`, `jq`,
 `git`). Verify locally; CI is the final gate.
+
+## Notes, at `notes/`
+
+Design notes, research, plans and experiments go in `notes/`, not in this repo. It is the private
+[DiscoveryWritten/notes](https://github.com/DiscoveryWritten/notes) on its `tell.anecdote.channel` branch; follow its
+`CONVENTIONS.md`. Fill it with `git submodule update --init --checkout notes`, then switch to a branch before
+you write. `update = none` keeps CI, and anyone who mounts this repo, from trying to fetch it.
+
+A comment or a data file here that names `docs/x.md` or `notes/x.md` means the file of that name in `notes/tell.anecdote.channel/study/`.
