@@ -1,25 +1,5 @@
 #!/usr/bin/env bash
-# Read the mailbox, authorize each submission, and STAGE the authorized ones for the digest
-# pipeline. The mailbox has two shapes now:
-#   - ISSUE submissions   — one issue per response (the original model; labels per response).
-#   - COMMENT submissions — comments on a poll's CANONICAL issue (bin/open-poll), so the whole
-#                           poll is one thread and the comment ordinal is contemporaneous
-#                           cohort metadata. Comments carry no labels; their metadata is the
-#                           fenced ```tell``` block in the comment body.
-# Both carry the same fenced ```tell``` block; this step parses + authorizes only (NO GitHub
-# mutations), so it is fully testable offline. bin/finalize-submissions signals the outcome
-# afterward (label/close an issue; react on a comment).
-#
-# Sources:
-#   TELL_ISSUES_JSON     path to JSON array of {number, body} (tests/offline); else
-#                        `gh api repos/$GITHUB_REPOSITORY/issues?state=open`.
-#   TELL_COMMENTS_JSON   path to JSON array of {issue, id, body} (tests/offline); else, in CI,
-#                        comments are fetched from every open issue labeled `tell-canonical`.
-#
-# Outputs under $TELL_SUBMISSIONS_DIR (default .submissions):
-#   <id>/<number>.json | <id>/c<commentId>.json   one accepted submission
-#   .accepted.tsv       source<TAB>ref<TAB>pile        (ref = issue# for issue, commentId for comment)
-#   .rejected.tsv       source<TAB>ref<TAB>reason
+# Read the mailbox, authorize each submission, and STAGE the authorized ones for the digest pipeline.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 repo="$(cd "$here/.." && pwd)"

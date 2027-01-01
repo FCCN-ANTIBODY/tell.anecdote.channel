@@ -1,24 +1,5 @@
 #!/usr/bin/env bash
-# bin/judge-via-judgement — delegate Tell's acceptance judge to the shared FCCN-ANTIBODY/judgement
-# engine, retiring the per-repo idiom (judgement/OPEN-QUESTIONS #3). Opt in at the seam bin/govern
-# already exposes:
-#
-#   TELL_JUDGE_CMD="$PWD/bin/judge-via-judgement" bin/govern …
-#
-# The shapes differ, so this is the small ADAPTER OQ#3 anticipated ("the adapter and the call site
-# move together"), not a zero-code pointer:
-#   Tell's seam       : {record, constitution}                                   -> {verdict, reason}
-#   judgement/bin/judge: {constitution_a, constitution_b, subject, guidance, context} -> {verdict, reason, confidence}
-#
-# A Tell poll has ONE governing constitution, so it is the A=B special case of judgement's
-# two-constitution compare: the answer (subject) must be permitted by the poll's constitution, as
-# narrowed by its guidance. The verdict words already MATCH (accept | reject | needs-judgment — the
-# reason Tell's set was chosen); judgement's extra `confidence` is dropped. The honest default is
-# preserved end to end: if the engine is absent, errors, or returns no verdict, we return
-# `needs-judgment` (route to a human) — never a faked accept.
-#
-# Engine binary: $JUDGEMENT_JUDGE, defaulting to the .judge-engine submodule's bin/judge (the mount
-# convention; the submodule + a live run land when judgement is vendored into this repo).
+# delegate Tell's acceptance judge to the shared FCCN-ANTIBODY/judgement engine, retiring the per-repo idiom.
 set -euo pipefail
 in="$(cat)"
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -26,12 +7,10 @@ engine="${JUDGEMENT_JUDGE:-$here/../.judge-engine/bin/judge}"
 
 nj() { jq -n --arg r "$1" '{verdict:"needs-judgment", reason:$r}'; }
 
-# Invoked via `bash` so a fresh submodule checkout works even though its bin/ carries no +x bit
-# (judgement's own action chmods at runtime); we only need the file present and readable.
+# Invoked via `bash` so a fresh submodule checkout works even though its bin/ carries no +x bit.
 [ -f "$engine" ] || { nj "judgement engine not present (set JUDGEMENT_JUDGE or add the .judge-engine submodule)"; exit 0; }
 
-# Map the seam in. The whole poll constitution is the governing text (lossless: type/options/text/
-# guidance all ride along); A=B because there is one board. subject=the answer; guidance=the narrowing.
+# Map the seam in. The whole poll constitution is the governing text.
 req="$(printf '%s' "$in" | jq -c '
   (.constitution // {}) as $c |
   { constitution_a: { text: ($c | tojson) },

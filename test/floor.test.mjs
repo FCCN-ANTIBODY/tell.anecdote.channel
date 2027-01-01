@@ -1,14 +1,4 @@
-// Unit-test the Floor (anecdote.channel#93). The invariants:
-//   (a) the name is a KEY — the hostname's leading label is the pile name by
-//       convention (one label, pile-slug charset, DNS-label length); anything
-//       else is not a named Floor;
-//   (b) the network stays out of the room — the module exposes no fetch path;
-//       questions enter the vault only by the owner's paste or creation, and
-//       the vault round-trips through the name-origin's own storage;
-//   (c) the iframe destination is not a choice: vanilla Tell, display params
-//       only — no tok, no post, no submit can ever appear;
-//   (d) drafted artifacts are the pile-side question object and the Tell-side
-//       constitution, for the owner to carry by their own means.
+// Unit-test the Floor (anecdote.channel#93).
 import fs from "fs";
 import {
   floorName, pileAddress, isQuestion, parseImport, readVault, mergeVault, tellSrc, draftArtifacts, questionLabel, creatorHeading, carryBlocks,
@@ -72,8 +62,7 @@ assert(!/(^|[?&])(tok|post|submit)=/.test(src), "a credential-shaped param leake
 const bare = tellSrc({ poll: "q", text: "T?" }, "p");
 assert(bare === "https://tell.anecdote.channel/?pile=p&poll=q&q=T%3F", "pile did not default to the name: " + bare);
 
-// (c2) a question authored under a bottle carries its constitution forward — the inverse-of-Tell
-// handoff (antidote docs/faces.md slice 4). A well-formed pointer rides; a malformed one never does.
+// (c2) a question authored under a bottle carries its constitution forward — the inverse-of-Tell handoff.
 const C = "sha256:" + "a".repeat(64);
 const worn = tellSrc({ poll: "q", text: "T?", constitution: C }, "p");
 assert(worn === "https://tell.anecdote.channel/?pile=p&poll=q&q=T%3F&constitution=" + encodeURIComponent(C),
@@ -99,8 +88,7 @@ assert(drafted.question.options.join(",") === "Cut,Keep", "options not trimmed/f
 assert(drafted.constitutionPath === "_data/constitutions/some-pile-name/budget.json", "constitution path wrong");
 assert(drafted.constitution.accept_writein === true, "a drafted constitution must never close the write-in door");
 
-// (d2) the carry blocks — exactly the two artifacts, each carriable as its own bytes; the Tell
-// block names its destination path, and both round-trip back to the drafted objects.
+// (d2) the carry blocks — exactly the two artifacts, each carriable as its own bytes.
 const carried = carryBlocks(drafted);
 assert(carried.length === 2, "a created question carries exactly two artifacts");
 assert(JSON.parse(carried[0].json).schema === "anecdote.poll/v1", "first carry block is the pile-side question");
@@ -116,8 +104,7 @@ assert(floorRole("/").role === "pile" && floorRole("/index.html").role === "pile
 const gitRole = floorRole("/storage/.git");
 assert(gitRole.role === "adapter" && gitRole.adapter === "git", "the /storage/.git facet → the git adapter role");
 
-// (e2) the adapter → engine bottle resolution — canonical names, no registry. The adapter facet name IS the
-// engine's own provisioned origin under bottles.anecdote.channel; the floor iframes THIS and never vendors it.
+// (e2) the adapter → engine bottle resolution — canonical names, no registry.
 assert(engineBottleUrl("git-enough") === "https://git-enough.bottles.anecdote.channel/", "the canonical git engine resolves to its own bottle: " + engineBottleUrl("git-enough"));
 assert(engineBottleUrl("opfs") === "https://opfs.bottles.anecdote.channel/", "any adapter name resolves by identity — no alias table");
 for (const bad of ["", null, undefined, ".git", "UP", "a/b", "x".repeat(64)])
@@ -136,8 +123,7 @@ for (const bad of ["", null, undefined, ".git", "UP", "a/b", "x".repeat(64)])
   assert(adapter.handle === null, "an adapter with no open seam wired reaches for nothing (the safe default)");
   assert((nodes["pile-count"] === undefined) || nodes["pile-count"].textContent === "", "adapter mode does not mount the pile UI");
 
-  // wired: the injected `open` seam (the vendored consumer bootstrap) is handed the engine url + adapter name,
-  // and ONLY when the engine name resolves. This is the one place the floor reaches outward — by iframe, never fetch.
+  // wired: the injected `open` seam.
   let opened = null;
   const wired = boot(doc, { hostname: "cd04-q1.tell.anecdote.channel", pathname: "/storage/.git-enough" }, { open: (spec) => { opened = spec; return { spec }; } });
   assert(opened && opened.url === "https://git-enough.bottles.anecdote.channel/" && opened.adapter === "git-enough", "the open seam is handed the canonical engine url + adapter name");

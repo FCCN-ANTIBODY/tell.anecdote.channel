@@ -1,12 +1,5 @@
 #!/usr/bin/env bash
-# Resolve the CALLING workspace's node identity, then render the data-filled Tell
-# widget fragment into the workspace with bin/widget. Reads identity from the
-# workspace the same way the register action reads tell.yml — the bundled bin/widget
-# is the CODE; the node's atlas.yml is the DATA — so any node that drops this in
-# renders ITS OWN locator QR, never the template's.
-#
-# Fails closed: with no identity file and no explicit atlas/scope it refuses rather
-# than render the wrong node (mirrors the register action's contract).
+# Resolve the CALLING workspace's node identity.
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -17,9 +10,7 @@ atlas_yml="${ATLAS_YML:-atlas.yml}"
 atlas="${ATLAS_MONIKER:-}"
 scope="${SCOPE:-}"
 
-# Pull a top-level scalar from a flat YAML identity file: strips an inline # comment,
-# surrounding quotes, and whitespace. Good enough for atlas.yml's id:/scope: lines and
-# avoids requiring a YAML runtime in the action.
+# Pull a top-level scalar from a flat YAML identity file.
 yval() { # FILE KEY
   awk -F':[[:space:]]*' -v k="$2" '$1==k{v=$2; sub(/[[:space:]]*#.*/,"",v); gsub(/["\x27]/,"",v); gsub(/[[:space:]]/,"",v); print v; exit}' "$1"
 }

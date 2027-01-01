@@ -70,8 +70,7 @@ runs:
         PUBLISH_REPORT: ${{ inputs.publish-report }}
       run: |
         set -euo pipefail
-        # Attach each pile's delegated verdict to the staged plaintext (no key needed);
-        # bin/rollup (in the deliver step) seals it into the digest.
+        # Attach each pile's delegated verdict to the staged plaintext (no key needed); bin/rollup.
         report="$(bin/govern)" || { echo "::warning::govern failed; sealing unjudged"; report=""; }
         if [ -n "$report" ] && [ -f "$report" ]; then
           { echo "## govern"; echo '```'; jq -c '.counts' "$report"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

@@ -1,18 +1,10 @@
 #!/usr/bin/env bash
-# Guard against crypto-core drift. bin/pile-lib.sh is vendored verbatim from
-# FCCN-ANTIBODY/data-pile bin/lib.sh; the producer (Tell) and the consumer
-# (data-pile) MUST agree byte-for-byte or bin/verify / bin/prove break silently
-# on the pile side. This compares our vendored copy (stripped of its local
-# provenance header) against the upstream source.
-#
-#   bin/check-pile-lib            # fetch upstream from GitHub raw and diff
-#   DP_LIB=path bin/check-pile-lib  # diff against a local checkout instead
+# Guard against crypto-core drift. bin/pile-lib.sh is vendored verbatim from FCCN-ANTIBODY/data-pile bin/lib.sh.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 vendored="$here/pile-lib.sh"
 
-# Our copy carries a leading provenance header (lines beginning differently from
-# upstream). The vendored body starts at the upstream shebang line.
+# Our copy carries a leading provenance header (lines beginning differently from upstream).
 strip_header() { awk 'f||/^#!\/usr\/bin\/env bash$/{f=1;print}' "$1"; }
 
 up="$(mktemp)"; trap 'rm -f "$up"' EXIT

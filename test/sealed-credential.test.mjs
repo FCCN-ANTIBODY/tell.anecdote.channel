@@ -1,6 +1,4 @@
-// Unit: the sealed credential — the worker holds one secret and zero tokens. Seal/unseal
-// round-trips; a tampered or foreign cipher is noise; the worker vets the BINDING before the
-// token is ever used; the legacy single-token path is untouched; nothing ever echoes.
+// Unit: the sealed credential — the worker holds one secret and zero tokens.
 import { seal, unseal, mintKey } from "../workers/submit-gateway/seal.mjs";
 import worker from "../workers/submit-gateway/worker.js";
 
@@ -37,8 +35,7 @@ assert(r.status === 400, "an unopenable cipher not refused");
 r = await worker.fetch(new Request("https://tell.anecdote.channel/submit", { method: "POST", body: JSON.stringify({ path: GOOD, body: {}, sealed: sc }) }), { TELL_POST_TOKEN: "x" });
 assert(r.status === 503, "sealed path without a seal key fails closed");
 
-// legacy path: the canonical Tell's own comment threads, and ONLY those — mode=issue is
-// retired, so the bare new-issue path refuses on this branch too; nothing echoes
+// legacy path: the canonical Tell's own comment threads, and ONLY those.
 calls.length = 0;
 r = await post({ path: "/repos/FCCN-ANTIBODY/tell.anecdote.channel/issues/7/comments", body: { body: "c" } });
 assert(r.status === 201 && calls[0].init.headers.Authorization === "Bearer ghp_tell", "the canonical Tell's own comment path still relays");

@@ -1,22 +1,5 @@
 #!/usr/bin/env bash
-# One-time (or rotate) setup for the Tell's BOUNDARY signer — the Ed25519 key bin/boundaries uses to sign
-# anecdote.boundary/v1 artifacts and their lease renewals. The sibling of bin/tell-bootstrap, but for the
-# boundary signer (a WebCrypto Ed25519 pkcs8, not the ssh delivery signer): it generates the key, stores the
-# PRIVATE half as the repo secret TELL_BOUNDARY_KEY, and PRINTS the public fingerprint. Nothing is committed —
-# the fingerprint is public but operator-specific, so it lives in the environment, not the repo
-# (docs/decisions.md D1). Independent lifecycle from the delivery signer — rotate one without the other.
-# (bin/tell-bootstrap handles the delivery signer + seed + QR secret; this handles boundaries.)
-#
-# NO FILE TO MOUNT: bin/boundaries reads TELL_BOUNDARY_KEY as EITHER a file path OR the base64 key CONTENT,
-# so a workflow does `TELL_BOUNDARY_KEY=${{ secrets.TELL_BOUNDARY_KEY }} bin/boundaries renew` with nothing
-# written to disk. This script sets the secret to the content for exactly that.
-#
-#   bin/boundary-bootstrap [--force] [--no-secrets] [--no-commit]
-#     --force       rotate even if keys/boundary-signer.pk8 exists (recompile; consumers re-pin on continuity)
-#     --no-secrets  don't `gh secret set` — print the value ONCE to set it yourself
-#     --no-commit   accepted for compatibility; nothing is committed regardless (D1)
-#
-# Requires: openssl, node, git. `gh` only when actually setting the secret.
+# One-time (or rotate) setup for the Tell's BOUNDARY signer.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"; repo="$(cd "$here/.." && pwd)"; cd "$repo"
 
@@ -67,8 +50,7 @@ else
   echo "----- TELL_BOUNDARY_KEY -----"; cat "$tmp/boundary-signer.pk8"; echo; echo "-----------------------------"
 fi
 
-# Nothing is committed: the fingerprint is public but operator-specific, so it lives in the environment, not
-# the repo (docs/decisions.md D1). --no-commit is accepted for compatibility and is now the only behavior.
+# Nothing is committed: the fingerprint is public but operator-specific, so it lives in the environment, not the repo.
 : "${do_commit:-1}"
 
 # The private key lives only under $tmp (umask 077) and is shredded on exit.

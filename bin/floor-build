@@ -1,20 +1,5 @@
 #!/usr/bin/env bash
 # Build the Floor as its OWN GitHub Pages site (anecdote.channel#93).
-#
-# `bin/floor-build [outdir]` emits a complete, ready-to-publish Pages site —
-# the three template files plus a CNAME — into <outdir> (default: _floor).
-# This is a separate site output from the Jekyll build on purpose: the Floor
-# is one canonical Pages site of its own, and every made-up
-# <name>.tell.anecdote.channel is masked onto it at the edge (wildcard DNS,
-# proxied; the masking is DNS/edge configuration, not a repo concern).
-#
-# The CNAME carries the ONE canonical hostname (default
-# floor.tell.anecdote.channel — itself just another name under the same
-# wildcard; calling it up directly gets the same blank slate as any name,
-# because the page can't do anything else). Override with FLOOR_CNAME.
-#
-# Nothing is ever provisioned per name. The output is static, constant, and
-# public — the server it lands on has no obligations other than delivering it.
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
 out="${1:-$here/_floor}"
@@ -25,16 +10,11 @@ cp "$here/floor/index.html" "$out/index.html"
 cp "$here/floor/floor.mjs" "$out/floor.mjs"
 cp "$here/floor/teardown.mjs" "$out/teardown.mjs"
 cp "$here/floor/sw.js" "$out/sw.js"
-# The storage-adapter consumer bootstrap (the glove): the floor's own machinery to install, verify against the
-# canonical platform key, and drive a bottle's delivered client. Byte-mirrored from anecdote.channel/composer
-# (one source of truth). Static like the rest — no per-name provisioning. See floor/adapter/MIRROR.md.
+# The storage-adapter consumer bootstrap (the glove).
 mkdir -p "$out/adapter"
 cp "$here"/floor/adapter/*.mjs "$out/adapter/"
 
-# The platform PIN is environment-sourced, never committed (docs/decisions.md D1/D3). A static site has no
-# runtime env, so if the operator's environment provides ANECDOTE_PLATFORM_KEY, stamp that PUBLIC fingerprint
-# into the built adapter/platform-key.mjs. Absent → the mirrored slot stays null and the adapter is inert (the
-# safe default). Present-but-malformed → FAIL the build rather than ship a broken pin.
+# The platform PIN is environment-sourced, never committed (docs/decisions.md D1/D3).
 fpr="${ANECDOTE_PLATFORM_KEY:-}"
 pk="$out/adapter/platform-key.mjs"
 if [ -n "$fpr" ]; then

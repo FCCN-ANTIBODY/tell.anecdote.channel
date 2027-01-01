@@ -1,30 +1,4 @@
-// The Floor's service worker — the smallest job that keeps the blank slate
-// available offline, on purpose.
-//
-// anecdote.channel#92 asks what a service worker's minimum UNPROMPTED job is
-// once "the queen only acts when visited" is the rule. This one is written to
-// that floor (pun intended):
-//
-//   * install: precache the shell — the page + floor.mjs, plus the storage
-//     -adapter consumer bootstrap (pin + adapter/*.mjs) so an adapter load is
-//     offline-whole too. Still the whole unprompted job; still no fetches of
-//     its own (the adapter's one outward surface is the iframe, cross-origin,
-//     which this sw never touches).
-//   * activate: drop superseded floor-shell-* caches.
-//   * fetch: cache-first for the shell, same-origin GETs only. It NEVER
-//     intercepts cross-origin traffic — the iframe to vanilla Tell passes it
-//     untouched (and the page itself fetches nothing at all).
-//
-// No firmware pin, no message channel, no background sync, no push. The pin
-// machinery (anecdote sw.js checkFirmware) guards an origin that executes
-// privileged ops; the Floor executes none — richer capability only ever
-// arrives iframed-in as a guest (the dumb-shell/control-center split). If the
-// Floor ever grows privileged ops, it inherits the pin, not the other way
-// around.
-//
-// Paths are RELATIVE to the registration scope so the same bytes serve both
-// placements: /floor/ on the mother host, / on the canonical Floor site the
-// wildcard names mask onto.
+// The Floor's service worker — the smallest job that keeps the blank slate available offline, on purpose.
 
 const VERSION = "floor-shell-v4";
 const SHELL = [

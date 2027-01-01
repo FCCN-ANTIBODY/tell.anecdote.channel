@@ -1,29 +1,5 @@
 #!/usr/bin/env node
-// bin/boundaries — compile, pin, and RENEW this Tell's boundary declarations
-// (notes/boundary-declaration.md; the ecosystem side is atlas.anecdote.channel/notes/boundary-canon.md).
-//
-// The two dress codes of one atom: boundaries/<slug>.geojson is the AUTHORING form (pure shape, any GIS
-// tool round-trips it); boundaries/compiled/<slug>.json is the ATTESTED form — a signed
-// anecdote.boundary/v1 object, the thing phones hold, verify, and bisect against
-// (anecdote.channel/composer/bisect.mjs) and whose content id rides in presence claims and in tell.yml's
-// per-boundary `hash` pin. This script compiles authoring → attested, checks the pins, and emits lease
-// RENEWALS (boundaries/renewals/<slug>.<date>.json): the same assertion re-signed with a fresh date, so an
-// Atlas computes "listed" from renewal freshness instead of storing state.
-//
-//   bin/boundaries compile   # geojson + tell.yml entry -> signed compiled artifact; prints the id to pin
-//   bin/boundaries check     # CI-safe, keyless: pins match, signatures verify, geometry matches authoring
-//   bin/boundaries renew     # re-sign each claim's id with a fresh date (the lease heartbeat)
-//   bin/boundaries fpr       # print the boundary signer's public fingerprint (from the env key)
-//
-// SIGNING KEY: an Ed25519 pkcs8 at $TELL_BOUNDARY_KEY (default keys/boundary-signer.pk8, NEVER committed —
-// .gitignore'd). The PUBLIC fingerprint is ALSO never committed (docs/decisions.md D1): it is derived from the
-// env key, and `check` re-derives it (or reads $TELL_BOUNDARY_FPR) — nothing external pins it. Generated on
-// first compile. Renewals MUST come from the same key — keep it like you keep TELL_SIGNER_KEY.
-//
-// FORMAT: the attestation exactly mirrors anecdote.channel/composer/sign.mjs (canonical JSON = sorted keys
-// + undefined dropped; sig = { alg: "ed25519", by: "key:sha256:<hex>", key, signature }). Vendored here so
-// the Tell repo stays self-contained; the cross-repo test (test/boundaries.test.mjs) verifies the compiled
-// artifact with the REAL client verifier whenever a sibling anecdote.channel checkout is present.
+// bin/boundaries — compile, pin, and RENEW this Tell's boundary declarations.
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -64,7 +40,6 @@ export async function verifyAttested(obj) {
 }
 
 // ---- signer key (pkcs8; public fingerprint published) --------------------------------------------------
-// Ed25519 pkcs8 carries the seed; derive the public half via jwk export of the private key.
 async function signerFromPk8(pk8b64) {
   const pk8 = unb64(String(pk8b64).trim());
   const privateKey = await subtle.importKey("pkcs8", pk8, { name: "Ed25519" }, true, ["sign"]);
@@ -73,11 +48,7 @@ async function signerFromPk8(pk8b64) {
   return { privateKey, raw, fingerprint: await fingerprint(raw) };
 }
 
-// The signer resolves from EITHER a file path OR — so there is NO file to mount in CI — the base64 pkcs8 key
-// CONTENT itself, passed inline via $TELL_BOUNDARY_KEY (`TELL_BOUNDARY_KEY=${{ secrets.TELL_BOUNDARY_KEY }}
-// bin/boundaries renew`). An existing file at `keyRef` wins; else a value that parses as a pkcs8 key is used
-// as-is; else `compile` (create) mints a fresh key at `keyRef` as a path. `bin/boundary-bootstrap` sets the
-// secret to the content for exactly this.
+// The signer resolves from EITHER a file path OR — so there is NO file to mount in CI.
 export async function loadOrCreateSigner(keyRef, { create = false } = {}) {
   if (keyRef && existsSync(keyRef)) return signerFromPk8(readFileSync(keyRef, "utf8"));
   if (keyRef) { try { return await signerFromPk8(keyRef); } catch { /* not inline key content — fall through */ } }
@@ -104,10 +75,7 @@ export function geojsonToPolygons(gj) {
   throw new Error(`boundaries: unsupported geometry ${geom.type}`);
 }
 
-// The DECLARED anchor: your center of mass — "where you'd knock." A single [lon, lat] the Tell states about
-// itself, NOT computed from the polygon (rounding math must never exile a member; membership is the filing,
-// not the geometry). The Atlas dump tests THIS point against its own shape to observe `anchored` — so it
-// only appears when the Tell chooses to declare it; its absence is honest silence (anchored: null).
+// The DECLARED anchor: your center of mass — "where you'd knock."
 export function declaredCenter(entry) {
   const c = entry.center;
   if (c == null) return undefined;
@@ -116,8 +84,7 @@ export function declaredCenter(entry) {
   return [c[0], c[1]];
 }
 
-// The unsigned artifact: bisect.mjs's shape (schema/constituency/name/polygons/basis) plus the DECLARED
-// extras — hard, the anchor, the relations — all covered by the signature (extra fields verify fine downstream).
+// The unsigned artifact: bisect.mjs's shape (schema/constituency/name/polygons/basis) plus the DECLARED extras.
 export function buildArtifact(entry, gj) {
   const a = {
     schema: "anecdote.boundary/v1",
@@ -134,8 +101,7 @@ export function buildArtifact(entry, gj) {
   return a;
 }
 
-// ---- a small YAML reader for tell.yml's boundaries block (this repo parses YAML with ruby in bash tests;
-// here we need just this block, and we keep the dependency surface at zero) -----------------------------
+// a small YAML reader for tell.yml's boundaries block.
 export function readBoundariesBlock(yml) {
   const lines = yml.split("\n");
   const start = lines.findIndex((l) => /^boundaries:\s*$/.test(l));
@@ -182,18 +148,10 @@ export async function compileAll(root, { create = true, now } = {}) {
     out.push({ slug: entry.slug, id, dest, pinned: entry.hash, signer: signer.fingerprint });
   }
   // The fingerprint is NOT committed (docs/decisions.md D1) — it is the operator's, derived from their env key.
-  // It rides in the return value (and each compiled artifact's own sig.by); `check` re-derives it from the
-  // environment. To have `check` confirm the identity in a keyless context, publish it as $TELL_BOUNDARY_FPR.
   return { signer, boundaries: out };
 }
 
-// The boundary signer's PUBLIC fingerprint is environment-sourced, never committed (anecdote.channel
-// docs/decisions.md D1): nothing external pins it (an Atlas trusts each artifact's own signature and enforces
-// same-key continuity itself — atlas bin/dump.mjs), so it is only the operator's own self-consistency check.
-// `check` catches a signer swap by INTERNAL consistency alone (every compiled artifact shares one signer) — no
-// key needed, so it still runs in a fork's CI — and, when the environment names the expected identity
-// (TELL_BOUNDARY_FPR, or derivable from TELL_BOUNDARY_KEY), additionally confirms that one signer is the
-// operator's key. `opts.expectFpr` overrides the environment (for tests).
+// The boundary signer's PUBLIC fingerprint is environment-sourced, never committed.
 export async function checkAll(root, { expectFpr } = {}) {
   const entries = readBoundariesBlock(readFileSync(path.join(root, "tell.yml"), "utf8"));
   const problems = [];

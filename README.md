@@ -16,7 +16,7 @@ Tell registers *to Atlas(es)*. By convention the repo name is the DNS name serve
   scheme, and the ingress loop.
 - **Where it's going:** [`ROADMAP.md`](https://github.com/FCCN-ANTIBODY/tell.anecdote.channel/blob/957d9e93d2fd4968785d28bea4dfad4ef959c264/ROADMAP.md). What's deferred for the whole constellation lives in
   one place, the workspace's
-  [`OPEN-QUESTIONS.md`](https://github.com/FCCN-ANTIBODY/civic-node/blob/main/OPEN-QUESTIONS.md).
+  [`OPEN-QUESTIONS.md`](https://github.com/FCCN-ANTIBODY/civic-node/blob/424c81708e32866ff1ecf3eac1835eb881aa3c21/OPEN-QUESTIONS.md).
 - **The poll, end to end:** how the Tell's authorize → govern → seal → publish loop sits inside the full
   lifecycle (and which steps are still operator chores) —
   [`civic-node/docs/PIPELINE.md`](https://github.com/FCCN-ANTIBODY/civic-node/blob/main/docs/PIPELINE.md).

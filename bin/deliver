@@ -1,30 +1,5 @@
 #!/usr/bin/env bash
-# Tell inbound-digest PRODUCER. The executable counterpart to the data-pile's
-# bin/verify: it builds (or extends) the encrypted, hash-linked, signed chain a
-# pile pulls from feed/<scope>/<id>. No GitHub App, no write into the pile — this
-# only edits a local inbox/ directory; the deliver.yml workflow does the git push
-# to Tell's OWN feed branch, and the pile pulls from there.
-#
-# Usage:
-#   bin/deliver --dir DIR --recipient AGE_RECIP --source NAME \
-#               [--signkey SSH_KEY] --block FILE [--block FILE ...]
-#
-#   --dir         working dir holding inbox/ (created if missing)
-#   --recipient   the pile's age recipient (age1…) — wraps the seed FOR THE OWNER
-#   --source      feed source name written into each entry (default: tell)
-#   --signkey     ssh private key to sign the manifest head; omitted => head.sig=null
-#   --block FILE  plaintext digest block to append (repeatable; one seq each)
-#
-# Ratchet resume (the reason Tell keeps ONE age identity, not per-pile secrets):
-#   At genesis Tell draws K_0 and writes BOTH inbox/seed.age (wrapped to the pile,
-#   one-time, for the owner) AND inbox/seed.tell.age (wrapped to Tell's own
-#   recipient). On every later delivery Tell unwraps its own copy, replays the
-#   one-way ratchet to head.seq+1, and appends. Losing the identity only prevents
-#   EXTENDING a chain; it never touches the owner's ability to decrypt.
-#
-# Env:
-#   TELL_SEED_IDENTITY   age identity text (preferred in CI), or
-#   TELL_IDENTITY_FILE   path to an age identity file.
+# Tell inbound-digest PRODUCER. The executable counterpart to the data-pile's bin/verify: it builds.
 
 here="$(cd "$(dirname "$0")" && pwd)"
 . "$here/pile-lib.sh"
@@ -84,11 +59,7 @@ for plain in "${blocks[@]}"; do
   this="sha256:$(dp_sha256_file "$inbox/$seqp.enc")"
   rpub="sha256:$(dp_ratchet_pub "$kk")"
 
-  # PROMOTE the block's coarse voucher summary (if any) into the CLEAR manifest entry, where
-  # head.sig covers it (dp_entries_digest hashes the whole entries array) so an edge/Atlas can
-  # read it without decrypting. deliver stays schema-agnostic: it lifts one designated top-level
-  # `.vouch` field and never touches the encrypted records. A non-JSON block, or one with no
-  # `.vouch`, yields an entry byte-identical to before (no churn, signature unchanged).
+  # PROMOTE the block's coarse voucher summary.
   bvouch="$(jq -c '.vouch // empty' "$plain" 2>/dev/null || true)"
 
   entries="$(printf '%s' "$entries" | jq \

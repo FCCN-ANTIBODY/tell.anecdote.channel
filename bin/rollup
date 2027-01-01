@@ -1,16 +1,5 @@
 #!/usr/bin/env bash
 # Inbound-digest rollup hook — the pluggable seam the deliver pipeline calls per pile.
-#
-# `bin/rollup <id> [scope]` prints this window's plaintext digest on stdout; deliver
-# seals it as ONE encrypted, hash-linked, signed block. Empty stdout = "nothing new
-# this window" → deliver skips the pile (no empty block).
-#
-# Default behavior: emit the authorized submissions bin/collect-submissions staged for
-# this pile under $TELL_SUBMISSIONS_DIR/<id>/ — i.e. the responses Tell received as
-# Issues and authorized. Each block is the window's batch of accepted answers, stamped
-# with the issue number that carried each (a literal ingress→egress custody record).
-#
-# Override entirely by replacing this file or setting TELL_ROLLUP_CMD (same contract).
 set -euo pipefail
 id="${1:?usage: bin/rollup <id> [scope]}"
 scope="${2:-}"
@@ -20,14 +9,7 @@ stage="${TELL_SUBMISSIONS_DIR:-$(cd "$here/.." && pwd)/.submissions}/$id"
 # No staged submissions for this pile this window → emit nothing (deliver skips).
 ls "$stage"/*.json >/dev/null 2>&1 || exit 0
 
-# Fold the accepted answers into one record. Each record carries the poll it targets and
-# its type/asker, so the owner's pile can route the mixed signals (a budget question, a
-# bike-lane poll, a sensor dropbox) to the right poll's handling — plus the issue number
-# that carried it, a literal ingress→egress custody trail. When bin/govern has run, each
-# staged file also carries its delegated verdict (governed/govern_reason/constitution_sha)
-# and its full `voucher`; we seal both into the record so the pile receives the answer
-# already judged and already measured. The full voucher (with any exact location value)
-# stays inside this block, which deliver encrypts to the owner.
+# Fold the accepted answers into one record.
 records="$(jq -s '[.[] | {issue: .number, poll: .poll, type: .type, asker: .asker, shown_guidance: .shown_guidance, round: .round, answer: .answer, ts: .ts}
   + (if .source then {source: .source} else {} end)
   + (if .comment then {comment: .comment} else {} end)
@@ -37,10 +19,7 @@ records="$(jq -s '[.[] | {issue: .number, poll: .poll, type: .type, asker: .aske
   + (if .governed then {governed: .governed, govern_reason: .govern_reason, constitution_sha: .constitution_sha} else {} end)
   + (if .voucher then {voucher: .voucher} else {} end)]' "$stage"/*.json)"
 
-# The COARSE, non-identifying voucher summary for this block — gradient histograms and
-# confidence ranges, NEVER a location value. deliver promotes this (and only this) into the
-# clear, signed manifest head, where an edge or an Atlas can read it to tag/police a pickup
-# without decrypting. Defaults to "unmeasured" (confidence 0) when bin/govern did not run.
+# The COARSE, non-identifying voucher summary for this block.
 vouch="$(jq -s '
   { schema: "tell.voucher.summary/v1",
     count: length,

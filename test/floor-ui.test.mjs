@@ -1,15 +1,4 @@
-// test/floor-ui.test.mjs — the Floor driven in a REAL Chromium, on its REAL wildcard names. The pure
-// suites (floor.test.mjs, floor-adapter.test.mjs) pin the logic with injected stubs; this one proves
-// the shipped page itself: a made-up <name>.tell.anecdote.channel serves the one template, the name
-// mints a hermetic vault, the creator writes a question and hands back the two carry artifacts, the
-// viewer's one stage aims at vanilla Tell with display params and never a credential, and the page
-// fetches nothing beyond its own origin. The harness is anecdote.channel's probe-test (the sibling
-// checkout, like DP_REPO for the data-pile cross-check): every hostname resolves to the harness
-// server over real https, so the shipped bytes run UNMODIFIED — absolute pins included.
-//
-//   ANECDOTE_REPO=path/to/anecdote.channel  node test/floor-ui.test.mjs
-//
-// Skips cleanly when the sibling checkout, a Chromium, or the 443 bind is unavailable.
+// the Floor driven in a REAL Chromium, on its REAL wildcard names.
 import { existsSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { join, dirname } from "node:path";
@@ -32,9 +21,7 @@ if (!chromium) {
 let fails = 0;
 const ok = (c, m) => { if (!c) { console.error("FAIL: " + m); fails++; } else console.log("  ok: " + m); };
 
-// The wildcard mask, emulated at the edge the way DNS/Cloudflare do it in production: every made-up
-// name serves the SAME floor site, any path falling back to the one template. The mother host serves
-// the repo so /floor/ stays inspectable in place.
+// The wildcard mask, emulated at the edge the way DNS/Cloudflare do it in production.
 const floorSite = { root: join(root, "floor"), fallback: "index.html" };
 const origins = {
   "parks-2026.tell.anecdote.channel": floorSite,
@@ -44,8 +31,6 @@ const origins = {
 
 const ran = await withPage({ chromium, tls: true, origins }, async (page, { server }) => {
   // The template, viewed on the mother host: not a named floor — the blank-slate explainer.
-  // (Wait for the booted text itself, not just a non-empty notice — the markup ships an "…"
-  // placeholder that is already truthy before floor.mjs runs.)
   await page.goto("https://tell.anecdote.channel/floor/");
   const notice = await page.waitFor("(((document.getElementById('notice')||{}).textContent||'').includes('Floor template')) && document.getElementById('notice').textContent");
   ok(notice.includes("Floor template"), "the mother host shows the template, not a vault");
@@ -113,8 +98,7 @@ const ran = await withPage({ chromium, tls: true, origins }, async (page, { serv
   ok(JSON.parse(await page.eval("localStorage.getItem('floor.questions')")).length === 2,
      "an owner's paste imports into the vault (merge by slug)");
 
-  // The adapter role: a /storage/.<adapter> path on the same template. With the platform pin an
-  // empty slot (the committed default), the adapter names its engine and reaches for NOTHING.
+  // The adapter role: a /storage/.<adapter> path on the same template.
   await page.goto("https://parks-2026.tell.anecdote.channel/storage/.git");
   const adapterNotice = await page.waitFor("((document.getElementById('notice')||{}).textContent||'').includes('storage adapter') && document.getElementById('notice').textContent");
   ok(adapterNotice.includes("git.bottles.anecdote.channel"), "the adapter names its canonical engine bottle");

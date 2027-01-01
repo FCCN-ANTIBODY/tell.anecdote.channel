@@ -1,9 +1,6 @@
 name: "Federate · mint QR"
 
-# Mint an authorized QR for a specific POLL on a pile this Tell fronts. The runtime
-# (this Action) derives the per-pile token from TELL_QR_SECRET so the landing the QR
-# opens carries a token bin/authz will later accept — bound to {pile, poll, round}.
-# Output: the URL (in the run summary) + a PNG artifact you print or share.
+# Mint an authorized QR for a specific POLL on a pile this Tell fronts.
 
 on:
   workflow_dispatch:
@@ -58,10 +55,7 @@ jobs:
       - name: Mint authorized QR
         env:
           TELL_QR_SECRET: ${{ secrets.TELL_QR_SECRET }}
-          # The semi-public POST credential the runtime uses to post the response (homebrew: a
-          # repo-scoped, Issues:write, short-expiry fine-grained PAT). Optional — if unset, bin/qr
-          # omits it and the landing falls back to the respondent's own GitHub auth. See
-          # docs/issue-ingress.md → "Provisioning the post credential".
+          # The semi-public POST credential the runtime uses to post the response.
           TELL_POST_TOKEN: ${{ secrets.TELL_POST_TOKEN }}
           # Pass inputs via env (never interpolate into the shell) to avoid injection.
           PILE: ${{ inputs.pile }}

@@ -1,11 +1,5 @@
 #!/usr/bin/env bash
-# End-to-end test of Tell's inbound-digest PRODUCER (bin/deliver) — including the
-# append / ratchet-resume path that make-fixtures (genesis-only) cannot exercise.
-# Where a data-pile checkout is available it cross-checks the produced chain with
-# the REAL consumer (data-pile bin/verify / bin/prove), proving producer and
-# consumer agree. Runs fully offline.
-#
-#   DP_REPO=path/to/data-pile  test/run.sh   # default: ../data-pile if present
+# End-to-end test of Tell's inbound-digest PRODUCER (bin/deliver).
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"; cd "$root"
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
@@ -53,9 +47,7 @@ ok "hash chain links seq 0→1→2"
 # Cross-repo: verify with the real consumer if a data-pile checkout is reachable.
 DP_REPO="${DP_REPO:-$root/../data-pile}"
 
-# Drift guard: our vendored crypto core must match data-pile's byte-for-byte, or the
-# producer and consumer would silently disagree. Check against the local checkout when
-# present (offline); CI without one can run bin/check-pile-lib against the GitHub raw source.
+# Drift guard: our vendored crypto core must match data-pile's byte-for-byte, or the producer and consumer would…
 if [ -f "$DP_REPO/bin/lib.sh" ]; then
   echo "[3b] vendored crypto core matches data-pile (no protocol drift)"
   DP_LIB="$DP_REPO/bin/lib.sh" bin/check-pile-lib >/dev/null || fail "pile-lib.sh drifted from data-pile bin/lib.sh"
@@ -93,9 +85,7 @@ sub() { jq -n --arg p "$1" --arg poll "$2" --arg r "$3" --arg t "$4" \
   '{pile:$p,poll:$poll,round:$r,type:"open",asker:"x",tok:$t}'; }
 tokB="$(bin/qr --pile cd04-q1 --poll budget --round 1 2>/dev/null | sed -n 's/.*[?&]tok=\([0-9a-f]*\).*/\1/p')"
 [ -n "$tokB" ] || fail "bin/qr emitted no token"
-# Flip the last hex char to a guaranteed-different value (deterministic tamper; "f"
-# unless the token already ends in "f", in which case "0"). A fixed "f" would be a
-# no-op ~1/16 of the time and falsely "accept a tamper".
+# Flip the last hex char to a guaranteed-different value.
 tamper="${tokB%?}f"; [ "${tokB: -1}" = f ] && tamper="${tokB%?}0"
 sub cd04-q1 budget 1 "$tokB"        | bin/authz 2>/dev/null || fail "authz rejected a valid token"
 sub cd04-q1 bikes  1 "$tokB"        | bin/authz 2>/dev/null && fail "authz accepted cross-poll" || true
@@ -178,8 +168,7 @@ qsub "$qrpayload" | TELL_SIGNERS="$work/qr.signers" bin/authz 2>/dev/null \
 # Tamper a signed field inside qr => signature no longer verifies => rejected.
 qsub "$(printf '%s' "$qrpayload" | sed 's/poll=bikes/poll=budget/')" \
   | TELL_SIGNERS="$work/qr.signers" bin/authz 2>/dev/null && fail "authz accepted a tampered signed payload" || true
-# Bind: a VALID token for a different poll (budget) attached to the bikes payload => the
-# HMAC check passes but the signed payload's token != the submission token => rejected.
+# Bind: a VALID token for a different poll.
 jq -n --arg t "$tokB" --arg q "$qrpayload" \
   '{schema:"tell.submission/v1",pile:"cd04-q1",poll:"budget",round:"1",type:"open",tok:$t,answer:"Yes",qr:$q}' \
   | TELL_SIGNERS="$work/qr.signers" bin/authz 2>/dev/null \
@@ -192,9 +181,7 @@ sub cd04-q1 budget 1 "$tokB" | bin/authz 2>/dev/null || fail "default authz reje
 ok "signed payload verified + bound; tamper / token-swap / (strict) unsigned rejected; unsigned still ok by default"
 
 echo "[8d] canonical-issue COMMENT thread: qr mode/run/canonical, open-poll, collect sweeps comments"
-# The comment paradigm is THE paradigm: bin/qr defaults to mode=comment, refuses the retired
-# mode=issue outright, and carries a run id (tells QRs apart) + the canonical issue comments
-# attach to, plus an OPTIONAL semi-public post credential (carried, never minted).
+# The comment paradigm is THE paradigm.
 qc="$(bin/qr --pile cd04-q1 --poll budget --round 1 --canonical 7 --run runX 2>/dev/null)"
 echo "$qc" | grep -q 'mode=comment' && echo "$qc" | grep -q 'canonical=7' && echo "$qc" | grep -q 'run=runX' \
   || fail "qr did not emit mode/canonical/run (comment must be the default)"
@@ -204,8 +191,7 @@ TELL_POST_TOKEN=ghs_demo bin/qr --pile cd04-q1 --poll budget --round 1 --mode co
   | grep -q 'post=ghs_demo' || fail "qr did not carry TELL_POST_TOKEN as the post credential"
 # mode=issue is RETIRED: minting it is refused; the issueUrl fallback is the one new-issue path left.
 bin/qr --pile cd04-q1 --poll budget --mode issue 2>/dev/null && fail "retired mode=issue still mints" || true
-# A canonical-less QR still mints (it carries only the issueUrl fallback) — but a CREDENTIALED
-# canonical-less QR would mint a dead route, so it is refused.
+# A canonical-less QR still mints (it carries only the issueUrl fallback).
 bin/qr --pile cd04-q1 --poll budget 2>/dev/null | grep -q 'mode=comment' \
   || fail "canonical-less (fallback-only) qr did not mint in comment mode"
 TELL_POST_TOKEN=ghs_demo bin/qr --pile cd04-q1 --poll budget 2>/dev/null \
@@ -213,7 +199,6 @@ TELL_POST_TOKEN=ghs_demo bin/qr --pile cd04-q1 --poll budget 2>/dev/null \
 
 echo "[8e] submit-gateway address (submit=) supersedes the embedded credential"
 # --submit-url (or TELL_SUBMIT_URL) rides as submit= — and the credential is NOT embedded beside it.
-# A relayed reply only ever COMMENTS on the canonical issue, so a submit= mint needs --canonical too.
 qsu="$(TELL_POST_TOKEN=ghs_demo bin/qr --pile cd04-q1 --poll budget --round 1 --canonical 7 \
   --submit-url https://tell.anecdote.channel/submit 2>/dev/null)"
 echo "$qsu" | grep -q 'submit=https%3A%2F%2Ftell.anecdote.channel%2Fsubmit' || fail "qr did not carry the submit URL as submit="
@@ -225,8 +210,7 @@ bin/qr --pile cd04-q1 --poll budget --canonical 7 --submit-url 'http://insecure'
 bin/qr --pile cd04-q1 --poll budget --canonical 7 --submit-url 'https://x/?a=b' 2>/dev/null && fail "query-carrying submit URL accepted" || true
 bin/qr --pile cd04-q1 --poll budget --submit-url https://tell.example/submit 2>/dev/null \
   && fail "credentialed (submit=) qr minted without --canonical (a dead route)" || true
-# submit= is dropped from the signed canon (like post): a signed QR minted WITH a submit URL
-# verifies over the same preimage after submit= is stripped — moving the worker re-mints nothing.
+# submit= is dropped from the signed canon (like post).
 ssu="$(bin/qr --pile cd04-q1 --poll bikes --round 1 --question "Q" --canonical 7 \
   --submit-url https://tell.anecdote.channel/submit --signkey "$work/sign" 2>/dev/null)"
 sparams="$(printf '%s' "${ssu#*\?}" | tr '&' '\n')"
@@ -239,8 +223,7 @@ ok "submit= rides unbound, suppresses post=, drops from canon; https-only, no qu
 [ "$(TELL_OPENPOLL_DRYRUN=1 bin/open-poll --pile cd04-q1 --poll budget --question Q 2>/dev/null)" = 0 ] \
   || fail "open-poll dryrun did not print a placeholder canonical number"
 
-# A comment on the canonical issue (#7) carries the same fenced block PLUS nonce/run/anecdote; the
-# anchor (tell.canonical/v1) is ignored, not staged.
+# A comment on the canonical issue (#7) carries the same fenced block PLUS nonce/run/anecdote; the anchor.
 anec='{"schema":"anecdote/v1","to":{"id":"cd04-q1","kind":"tell"},"label":"shade","body":[{"kind":"text","text":"Cut"}],"sig":{"alg":"ed25519","by":"key:sha256:aa"}}'
 cblk="$(jq -n --arg t "$tokB" --argjson a "$anec" '{schema:"tell.submission/v1",pile:"cd04-q1",poll:"budget",round:"1",type:"anecdote",asker:"clerk",shown_guidance:"g",tok:$t,answer:"Cut",nonce:"nonce:abc",run:"runX",anecdote:$a}')"
 anchor="$(jq -n '{schema:"tell.canonical/v1",pile:"cd04-q1",poll:"budget",round:"1"}')"
@@ -268,8 +251,7 @@ TELL_SUBMISSIONS_DIR="$work/cstage" TELL_FINALIZE_DRYRUN=1 bin/finalize-submissi
 ok "comment thread staged with nonce/run/anecdote; anchor ignored; sealed by rollup; finalize reacts"
 
 if command -v node >/dev/null 2>&1; then
-  # the on-device port (bin/rollup.mjs) must fold this rich stage (nonce/run/anecdote/governed/voucher)
-  # into the identical digest — everything but window_end, which is a timestamp.
+  # the on-device port (bin/rollup.mjs) must fold this rich stage.
   crbm="$work/crb-mjs.json"; TELL_SUBMISSIONS_DIR="$work/cstage" node bin/rollup.mjs cd04-q1 colorado > "$crbm"
   diff <(jq -S 'del(.window_end)' "$crb") <(jq -S 'del(.window_end)' "$crbm") >/dev/null \
     || fail "rollup.mjs digest differs from bin/rollup"
@@ -277,8 +259,7 @@ if command -v node >/dev/null 2>&1; then
 fi
 
 echo "[9] govern judges staged answers against constitutions/<pile>/<poll>.json (pre-seal, no key)"
-# Real stage (budget=Cut, bikes=Yes — both listed options) gets accepted mechanically and
-# annotated in place, so the rollup below seals the verdict into the digest.
+# Real stage (budget=Cut, bikes=Yes — both listed options) gets accepted mechanically and annotated in place.
 rep="$(TELL_SUBMISSIONS_DIR="$work/stage" TELL_REPORTS_DIR="$work/reports" bin/govern)"
 [ "$(jq -r '.counts.accept' "$rep")" = 2 ] || fail "govern did not accept the two listed-option answers"
 for f in "$work"/stage/cd04-q1/*.json; do
@@ -286,8 +267,7 @@ for f in "$work"/stage/cd04-q1/*.json; do
   [ "$(jq -r '.voucher.schema' "$f")" = tell.voucher/v1 ] || fail "govern did not attach a voucher"
   [ "$(jq -r '.voucher.location.confidence' "$f")" = 0 ] || fail "default voucher must measure 0 (honest, not faked)"
 done
-# The public report surfaces a COARSE voucher projection (gradient/confidence/source-kind)
-# and never a location value.
+# The public report surfaces a COARSE voucher projection.
 [ "$(jq -r '.records[0].vouch.source_kind' "$rep")" = asserted ] || fail "report missing coarse voucher source-kind"
 jq -e '.records[] | .vouch | has("value") | not' "$rep" >/dev/null || fail "public report leaked a location value"
 # Synthetic varied stage covers every verdict path against the example constitutions.
@@ -339,16 +319,14 @@ TELL_SUBMISSIONS_DIR="$work/stage" bin/rollup cd04-q1 colorado > "$rb"
 [ "$(jq -r '[.records[].poll]|sort|join(",")' "$rb")" = "bikes,budget" ] || fail "rollup did not tag records by poll"
 [ "$(jq -r '[.records[].shown_guidance]|sort|join(",")' "$rb")" = "g-bikes,g-budget" ] || fail "rollup dropped shown_guidance"
 [ "$(jq -r '[.records[].governed]|unique|join(",")' "$rb")" = "accept" ] || fail "rollup did not seal the delegated verdict"
-# rollup carries the full per-record voucher (sealed) AND a coarse top-level summary (promoted
-# to the clear head). The summary location object is gradient-histogram + ranges only — no value.
+# rollup carries the full per-record voucher (sealed) AND a coarse top-level summary (promoted to the clear head).
 [ "$(jq -r '.vouch.schema' "$rb")" = tell.voucher.summary/v1 ] || fail "rollup did not emit a coarse voucher summary"
 [ "$(jq -r '.vouch.source.kinds.asserted' "$rb")" = 2 ] || fail "summary should class both records asserted"
 [ "$(jq -r '[.records[].voucher.schema]|unique|join(",")' "$rb")" = tell.voucher/v1 ] || fail "rollup dropped the per-record voucher"
 [ "$(jq -r '.vouch.location|keys|sort|join(",")' "$rb")" = "gradients,max_confidence,min_confidence" ] || fail "coarse summary carries more than gradient+ranges"
 bin/deliver --dir "$work/rfeed" --recipient "$recip" --signkey "$work/sign" --block "$rb" >/dev/null \
   || fail "deliver could not seal rollup output"
-# deliver promoted the coarse summary into the CLEAR head entry (covered by head.sig); raw
-# (non-digest) genesis blocks from [1] carry no vouch at all (byte-identical to pre-feature).
+# deliver promoted the coarse summary into the CLEAR head entry (covered by head.sig); raw.
 [ "$(jq -r '.entries[-1].vouch.schema' "$work/rfeed/inbox/manifest.json")" = tell.voucher.summary/v1 ] || fail "deliver did not promote vouch into the signed head"
 [ "$(jq -r 'any(.entries[]; has("vouch"))' "$feed/inbox/manifest.json")" = false ] || fail "raw blocks must carry no vouch in the head"
 if [ -x "$DP_REPO/bin/verify" ]; then
@@ -390,10 +368,7 @@ else
 fi
 
 echo "[10c] head.sig covers entries[].vouch (vendored-core stand-in for the consumer)"
-# Even without a data-pile checkout, prove the promoted vouch is INSIDE what the head signs:
-# recompute the signed digest with our vendored dp_entries_digest (byte-identical to the
-# consumer's, guarded by [3b]) and check the ssh signature over it — then confirm a tampered
-# vouch breaks that signature, i.e. an edge/Atlas reading entries[].vouch reads signed data.
+# Even without a data-pile checkout, prove the promoted vouch is INSIDE what the head signs.
 vman="$work/vfeed/inbox/manifest.json"
 jq -e '.entries[-1] | has("vouch")' "$vman" >/dev/null || fail "vouch missing from the signed head"
 vdig="$(dp_entries_digest "$vman")"
@@ -482,8 +457,7 @@ cmp -s "$fbout/index.html" floor/index.html || fail "floor-build must ship the t
 ok "floor-build: template + CNAME + .nojekyll, bytes identical to floor/"
 
 echo "[13] bin/register emits this Tell's signed registration entry for an Atlas"
-# keys/tell.fpr is operator-set (bin/tell-bootstrap); stand in the test signer's REAL
-# fingerprint as the published anchor, via the TELL_FPR_FILE seam.
+# keys/tell.fpr is operator-set (bin/tell-bootstrap).
 regfpr="$(ssh-keygen -lf "$work/sign.pub" | awk '{print $2}')"
 echo "$regfpr" > "$work/tell.fpr"
 entry="$(TELL_FPR_FILE="$work/tell.fpr" bin/register entry)"
@@ -498,8 +472,7 @@ printf '%s' "$entry" | REGFPR="$regfpr" ruby -ryaml -e '
   abort "signer not anchored to keys/tell.fpr" unless e["signer"] == ENV["REGFPR"]
 ' || fail "register entry malformed or signer not anchored to the published fingerprint"
 ok "entry carries id/name/url/scope/signer/reports; signer = published fpr; branch tell/<scope>/<id> signs ownership"
-# Action-ready: identity resolves to a workspace path (TELL_YML), and register fails closed
-# without one rather than registering the wrong Tell (the .github/actions/register contract).
+# Action-ready: identity resolves to a workspace path.
 cp tell.yml "$work/other.yml"; sed -i 's/^scope:.*/scope: larimer/' "$work/other.yml"
 ob="$(TELL_YML="$work/other.yml" TELL_FPR_FILE="$work/tell.fpr" bin/register branch)"
 [ "$ob" = "tell/larimer/$tid" ] || fail "TELL_YML override not honored (got '$ob')"
@@ -509,20 +482,17 @@ ok "TELL_YML override honored; register fails closed without a workspace identit
 
 echo "[14] bin/widget renders the data-filled fragment with this node's geo-stamped locator"
 frag="$(bin/widget --atlas antibody --scope colorado --tell tell)"
-# Same fragment contract as the baked baseline: an anecdote-widget section carrying the
-# tell name and the dormant postMessage handle.
+# Same fragment contract as the baked baseline.
 printf '%s' "$frag" | grep -q 'data-widget="tell"'      || fail "widget: not an anecdote-widget tell fragment"
 printf '%s' "$frag" | grep -q 'data-node="tell.antibody.colorado.anecdote.channel"' \
   || fail "widget: resolved node host wrong"
 printf '%s' "$frag" | grep -q 'NAME = "tell"'           || fail "widget: dormant postMessage handle missing"
-# The geo-LESS stem goes to the hub; the home state rides alongside as a param. The home
-# state must NOT be baked into the QR's host stem — that is what the hub fills at scan time.
+# The geo-LESS stem goes to the hub; the home state rides alongside as a param.
 printf '%s' "$frag" | grep -q 'tell.anecdote.channel/?node=tell.antibody&amp;home=colorado' \
   || fail "widget: locator does not hand the geo-less stem (+home) to the hub"
 printf '%s' "$frag" | grep -q 'node=tell.antibody.colorado' \
   && fail "widget: locator baked the home state into the stem (hub must fill geo)" || true
 # qrencode bakes inline SVG when present; otherwise the fragment degrades to a text link.
-# Either is a pass — assert the build never emits an empty/broken QR slot.
 if command -v qrencode >/dev/null 2>&1; then
   printf '%s' "$frag" | grep -q '<svg'                  || fail "widget: qrencode present but no inline SVG baked"
 else
@@ -611,8 +581,7 @@ printf 'x() { ssh-keygen -Y sign -n rogue-ns -f k; }\n' > "$work/roguebin"; mkdi
 BINS_DIR="$work/rb" bin/check-custody >/dev/null 2>&1 && fail "checker passed an undeclared namespace" || true
 ok "undeclared secret-read and undeclared namespace both fail the build"
 
-# The capture-install-validate promise, tested behaviorally: stub `gh`, capture exactly the bytes
-# each bootstrap hands to `gh secret set`, and assert those bytes NEVER appear on the console.
+# The capture-install-validate promise, tested behaviorally.
 stub="$work/stub"; cap="$work/ghcap"; mkdir -p "$stub" "$cap"
 cat > "$stub/gh" <<'STUB'
 #!/usr/bin/env bash

@@ -1,15 +1,5 @@
 #!/usr/bin/env node
-// tell.anecdote.channel/bin/graduate.mjs — GRADUATION (docs/multitenancy.md, brick 3). The pooled→siloed
-// lift: take a tenant's feed/<scope>/<id> branch out of a shared repo and stand it up as its OWN repo with
-// a FRESH lineage — the King's Leap (photocopy the tree → root commit, no shared history). The result is
-// host-agnostic: a plain git repo ready to push to any host. Content is preserved exactly (the new root
-// commit's tree hash equals the source branch's tree); only the lineage is new, so the graduated tenant is
-// now independently sovereign. Real git today (the Tell runs in a git context); git-enough is the on-device
-// swap later, same as the other bins.
-//
-//   bin/graduate.mjs --dir SRC --out OUTBASE --id ID --scope SCOPE     lift one tenant
-//   bin/graduate.mjs --dir SRC --out OUTBASE --from-plan               lift every `siloed` tenant in a
-//                                                                      tell.placement/v1 plan read on stdin
+// GRADUATION (docs/multitenancy.md, brick 3).
 import { readFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
@@ -29,8 +19,7 @@ if (!out) die("--out OUTBASE is required");
 
 const git = (dir, a) => execFileSync("git", ["-C", dir, ...a], { encoding: "utf8", maxBuffer: 1 << 28 }).trim();
 
-// The King's Leap: materialize a branch's tree as a fresh root commit in a new repo. Returns the proof
-// (source tree == new tree, and the new repo shares no commit with the source).
+// The King's Leap: materialize a branch's tree as a fresh root commit in a new repo.
 function lift(scopeV, idV) {
   const ref = `refs/heads/feed/${scopeV}/${idV}`;
   try { git(src, ["rev-parse", "--verify", "--quiet", ref]); } catch { die(`no such tenant branch ${ref} in ${src}`); }

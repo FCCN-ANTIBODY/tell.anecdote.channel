@@ -1,15 +1,4 @@
-// test/reader-ui.test.mjs — IDENTITY ARRIVAL (D8), the whole loop in one browser: Tell's real
-// bin/deliver seals a feed; the pile's room — the shipped floor, holding NO credential — embeds this
-// device's KEEPER (anecdote.channel/keeper.html, visible); the operator's allow happens in the
-// KEEPER'S OWN pixels; the keeper pulls from the address its own record names, verifies, decrypts
-// trove-side, and the room displays the plaintext. Asserted along the way: before the allow the room
-// only waits; the identity appears NOWHERE in the room's origin (memory-of-record: its storages);
-// the vend lands in the keeper's hash-chained chronicle with the covering session grant; and a
-// FOREIGN room embedding the same keeper is bound to its own empty scope — it cannot read this pile.
-//
-//   ANECDOTE_REPO=… node test/reader-ui.test.mjs
-//
-// Skips cleanly without the sibling checkout, the producer tools, a Chromium, or the 443 bind.
+// IDENTITY ARRIVAL (D8), the whole loop in one browser: Tell's real bin/deliver seals a feed; the pile's room.
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -58,8 +47,7 @@ const origins = {
 };
 
 const ran = await withPage({ chromium, tls: true, origins }, async (page, { server }) => {
-  // Seed the keeper's trove — the adoption a provision/transfer flow would have done — on the
-  // keeper's own origin. (Direct visit: the keeper page un-embedded only explains itself.)
+  // Seed the keeper's trove — the adoption a provision/transfer flow would have done — on the keeper's own origin.
   await page.goto("https://anecdote.channel/keeper.html");
   ok((await page.eval("document.body.textContent")).includes("custody surface"),
      "visited directly, the keeper only explains itself — nothing to serve");

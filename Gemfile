@@ -1,11 +1,9 @@
 source "https://rubygems.org"
 
-# Custom GitHub Pages build (via Actions) rather than GitHub's managed
-# Pages-Jekyll, so we control the Jekyll version and may add arbitrary plugins.
+# Custom GitHub Pages build (via Actions) rather than GitHub's managed Pages-Jekyll.
 gem "jekyll", "~> 4.3"
 
-# Plugins live here. The custom reflection generator in _plugins/ is loaded
-# directly by Jekyll and needs no gem; add published plugins below as desired.
+# Plugins live here. The custom reflection generator in _plugins/ is loaded directly by Jekyll and needs no gem.
 group :jekyll_plugins do
   # gem "jekyll-feed", "~> 0.17"
 end

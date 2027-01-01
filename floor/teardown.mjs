@@ -1,24 +1,6 @@
-// floor/teardown.mjs — THE BLANK STATE, restorable (anecdote.channel docs/decisions.md D7). A made-up
-// name minted this room by being visited; this module is how the room UN-mints: enumerate every storage
-// surface the PLATFORM gives an origin and destroy each one directly — never asking the vault, the
-// repo, or any feature to clean up after itself. Cooperative teardown rots as features accumulate;
-// enumerated teardown doesn't care what was stored or by whom. After a wipe the name serves the same
-// blank template as any never-visited name — it might not be a data-pile anymore, and that is the
-// point: "if we want a blank state, we need to know we can make a blank state."
-//
-// Teardown needs NO counterparty: nothing was ever provisioned server-side for a name, and there is no
-// registry to scrub (the device's bottle-book is the operator's own, forgotten separately — the mild
-// rung; this is the strong one). The wipe returns an honest REPORT — what was destroyed, per surface,
-// and what failed or wasn't supported — because a wipe you can't observe is a promise, not a state.
-// The browser's own site-data clear remains the user's root-level guarantee above us.
-//
-// Pure-ish: every surface reached through the injected `win`, so the enumeration is Node-testable with
-// stubs and the real page passes nothing. The wipe order puts the service worker FIRST so nothing
-// re-caches behind the broom.
+// THE BLANK STATE, restorable (anecdote.channel docs/decisions.md D7).
 
-// The confirm gate: destroying a room takes typing its NAME back — a deliberate act the owner cannot
-// fat-finger. (The gesture gate can raise this later; the shape of "make them do something deliberate
-// to proceed" is already here.) Exported so the page and the test agree on exactly what unlocks.
+// The confirm gate: destroying a room takes typing its NAME back — a deliberate act the owner cannot fat-finger.
 export function confirmTeardown(name, typed) {
   return typeof name === "string" && name.length > 0 && typed === name;
 }
@@ -55,8 +37,7 @@ export async function wipeOrigin({ window: win = globalThis } = {}) {
     win.sessionStorage.clear();
   });
 
-  // 5 — IndexedDB, by enumeration. databases() is the honest path; where a browser can't enumerate,
-  // that limit is REPORTED, never silently skipped.
+  // 5 — IndexedDB, by enumeration. databases() is the honest path.
   await attempt("indexedDB", async () => {
     const idb = win.indexedDB;
     if (!idb) return;

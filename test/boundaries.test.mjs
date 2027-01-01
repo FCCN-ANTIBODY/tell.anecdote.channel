@@ -1,8 +1,4 @@
-// Unit: the boundary declaration mechanics — authoring geojson + tell.yml entry compiles to a SIGNED
-// anecdote.boundary/v1 artifact, pins are guarded, and renewal is the lease heartbeat (same key, fresh
-// date, never a new key). Where a sibling anecdote.channel checkout exists, the compiled artifact is
-// verified by the REAL client (composer/bisect.mjs) — producer and consumer agree or this fails.
-// Run: node test/boundaries.test.mjs
+// Unit: the boundary declaration mechanics.
 import { mkdtempSync, writeFileSync, mkdirSync, readFileSync, existsSync, cpSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -74,9 +70,7 @@ function scratchTell() {
   ok(problems.some((p) => /drifted/.test(p)), "check CATCHES authoring drift from the compiled artifact");
 }
 
-// 3b. the boundary fingerprint is ENVIRONMENT-sourced (decisions.md D1), never committed: `check` derives the
-// expected identity from the env key (or TELL_BOUNDARY_FPR), flags a wrong expected fpr, and stays green
-// keyless on internal consistency alone (so a fork's CI still runs it). compile writes no keys/boundary.fpr.
+// 3b. the boundary fingerprint is ENVIRONMENT-sourced (decisions.md D1), never committed.
 {
   const dir = scratchTell();
   const { boundaries } = await compileAll(dir);                 // scratchTell set TELL_BOUNDARY_KEY (a path)
@@ -109,8 +103,7 @@ function scratchTell() {
   ok(threw, "renewal REFUSES to run without the original key (no silent signer swap)");
 }
 
-// 4b. the DECLARED anchor: an inline [lon, lat] parses, is validated, and is SIGNED into the artifact — but
-// only when declared (its absence is honest silence). The atlas dump tests this point to observe `anchored`.
+// 4b. the DECLARED anchor: an inline [lon, lat] parses, is validated, and is SIGNED into the artifact.
 {
   const dummyGj = { type: "Polygon", coordinates: [[[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]]] };
   // parses out of the inline-array YAML value, all the way through readBoundariesBlock
@@ -133,8 +126,7 @@ function scratchTell() {
   ok(Array.isArray(committed.center) && committed.center[0] === -103.5 && committed.center[1] === 39.5, "the committed colorado-4 artifact declares its eastern-plains anchor");
 }
 
-// 4c. the signer loads from a FILE path OR the base64 key CONTENT inline — so CI needs NO file to mount
-// (`TELL_BOUNDARY_KEY=<secret> bin/boundaries renew`). bin/boundary-bootstrap sets the secret to the content.
+// 4c. the signer loads from a FILE path OR the base64 key CONTENT inline — so CI needs NO file to mount.
 {
   const dir = scratchTell();
   const { signer } = await compileAll(dir);                         // mints the signer at the path (file)
@@ -148,8 +140,7 @@ function scratchTell() {
   ok(threw, "a value that is neither an existing file nor valid key content is refused — no silent create in renew mode");
 }
 
-// 5. cross-repo: the REAL client (composer/bisect.mjs) verifies the committed colorado-4 artifact and
-// bisects a body into it. Runs when a sibling checkout exists; skips honestly otherwise.
+// 5. cross-repo: the REAL client.
 {
   const sibling = path.resolve(ROOT, "../anecdote.channel/composer/bisect.mjs");
   if (existsSync(sibling)) {
@@ -162,8 +153,7 @@ function scratchTell() {
     const outside = await bisect([-107.0, 39.0], [signed]);
     ok(inside.length === 1 && inside[0].constituency === "colorado-4" && outside.length === 0,
        "the eastern plains bisect INTO colorado-4; the western slope does not — producer and consumer agree");
-    // the artifact self-identifies its signer (sig.by) — the fingerprint is environment-sourced, not a
-    // committed keys/boundary.fpr (decisions.md D1); the signature itself is the verification.
+    // the artifact self-identifies its signer (sig.by).
     ok(/^key:sha256:[0-9a-f]{64}$/.test(v.by), "the committed artifact carries its own well-formed signer fingerprint (no committed fpr needed)");
   } else {
     console.log("  ok: (cross-repo client check SKIPPED — no sibling anecdote.channel checkout)");

@@ -1,17 +1,5 @@
 #!/usr/bin/env bash
-# Core of the `deliver` composite action. Runs in the CONSUMER's checkout: it reads
-# the consumer's pile registry, runs their rollup over their own jurisdiction's
-# dataset, and produces + encrypts + signs + publishes each pile's feed to the
-# consumer's OWN repo. Any repo that adds this action becomes its own Tell.
-#
-# Inputs arrive as env (set by action.yml):
-#   REGISTRY            path to the pile registry (default _data/piles.yml)
-#   ONLY_ID            deliver to just this pile id (blank = all)
-#   ROLLUP_CMD         command that prints a pile's window digest (see resolution below)
-#   SOURCE_NAME        feed source name written into each entry (default tell)
-#   TELL_SIGNER_KEY    ssh private signing key (blank => unsigned, with a warning)
-#   TELL_SEED_IDENTITY age identity for ratchet resume (required)
-#   TELL_BIN           dir holding deliver/rollup/pile-lib.sh (defaults to this action's)
+# Core of the `deliver` composite action.
 set -euo pipefail
 
 action_dir="$(cd "$(dirname "$0")" && pwd)"
@@ -33,8 +21,7 @@ else
   echo "::warning::no TELL_SIGNER_KEY — manifests will be unsigned"
 fi
 
-# Rollup resolution: explicit input wins; else the consumer's own bin/rollup (their
-# dataset hook); else the bundled reference (placeholder records).
+# Rollup resolution: explicit input wins; else the consumer's own bin/rollup (their dataset hook).
 if [ -n "${ROLLUP_CMD:-}" ]; then rollup="$ROLLUP_CMD"
 elif [ -x "./bin/rollup" ]; then rollup="./bin/rollup"
 else rollup="$BIN/rollup"; fi
@@ -67,11 +54,7 @@ PY
 
 [ -s "$targets" ] || { echo "no deliverable piles (need id + age_recipient)"; exit 0; }
 
-# The chain lives WHERE IT IS SERVED: piles/<id>/feed/ in this repo's tree (disk
-# path == URL path; GitHub Pages publishes it, plain static files, CORS-open).
-# No feed branches, no gateway — the branch paradigm made the forge itself too
-# crucial for pickup access. Ordinary commits on the current branch; the Pages
-# deploy that follows is the publish step.
+# The chain lives WHERE IT IS SERVED: piles/<id>/feed/ in this repo's tree.
 branch="$(git rev-parse --abbrev-ref HEAD)"
 [ "$branch" != "HEAD" ] || branch="${GITHUB_REF_NAME:?detached checkout and no GITHUB_REF_NAME}"
 

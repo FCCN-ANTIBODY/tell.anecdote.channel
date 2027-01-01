@@ -1,9 +1,4 @@
-# DECLARED, BOUNDED CUSTODY (rework slice 5, civic-node#61; the posture is civic-node
-# docs/TENANCY.md → "The collapse"). Every secret a workflow in this repo may read is declared
-# here, with whose it is and where it lives per posture; every ssh signing NAMESPACE a key may
-# serve is declared here too. bin/check-custody enforces both in CI: an undeclared secret-read
-# or an undeclared namespace fails the build — custody as a declared posture, never an accident
-# of accretion. The human canon stays keys/README.md; this file is its machine-checkable edge.
+# DECLARED, BOUNDED CUSTODY (rework slice 5, civic-node#61; the posture is civic-node docs/TENANCY.md →…
 
 secrets:
   - name: TELL_SIGNER_KEY

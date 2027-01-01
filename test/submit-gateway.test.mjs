@@ -1,9 +1,4 @@
-// Unit-test the submit-gateway worker: a PURE RELAY that shields TELL_POST_TOKEN. The worker
-// must (a) pass through anything that isn't POST /submit, (b) refuse to run unprovisioned,
-// (c) allowlist exactly the one repo's canonical-issue COMMENT paths — mode=issue is retired,
-// so the bare /issues (new issue) path is refused like any other, (d) inject the credential
-// HEADER-ONLY and relay the body verbatim, (e) project the upstream response without ever
-// echoing the credential. No admission logic lives here — that stays in bin/authz.
+// Unit-test the submit-gateway worker: a PURE RELAY that shields TELL_POST_TOKEN.
 import worker from "../workers/submit-gateway/worker.js";
 
 function assert(c, m) { if (!c) { console.error("FAIL: " + m); process.exit(1); } }
@@ -37,9 +32,7 @@ assert(r.status === 405, "GET /submit not refused");
 r = await worker.fetch(req("POST", "/submit", { path: "/x", body: {} }), {});
 assert(r.status === 503, "unprovisioned relay did not 503");
 
-// (c) path allowlist — exactly this repo's canonical-issue comment threads. The bare issues
-// (new issue) path is the RETIRED mode=issue surface: refused, not relayed. The issueUrl
-// fallback never touches the relay — the respondent's own click is the authority there.
+// (c) path allowlist — exactly this repo's canonical-issue comment threads.
 const ISSUES = "/repos/FCCN-ANTIBODY/tell.anecdote.channel/issues";
 const GOOD = ISSUES + "/9/comments";
 for (const bad of [

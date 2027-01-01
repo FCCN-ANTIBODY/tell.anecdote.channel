@@ -1,15 +1,4 @@
-// test/room-ui.test.mjs — DECRYPT IN THE ROOM: the custody promise, visible. Tell's REAL producer
-// (bin/deliver — age + openssl + ssh-keygen, including the append/ratchet-resume path) seals a feed;
-// a browser at the pile's own wildcard name — WebCrypto only, no age, no openssl, no jq — pulls it
-// from Tell's public surface, verifies the signed chain (data-pile bin/feed-open.mjs with the ssh-sig
-// verifier injected from anecdote.channel), and reads the plaintext with the owner's held identity.
-// The floor doc's "decryption in the room" deferral, closed at the capability layer: the room's origin
-// can do the whole consumer loop; what remains for the shipped floor is only how the identity ARRIVES
-// (the Elevated-guest consent surface), not whether the room can read.
-//
-//   ANECDOTE_REPO=… DP_REPO=… node test/room-ui.test.mjs
-//
-// Skips cleanly without the sibling checkouts, the producer tools, a Chromium, or the 443 bind.
+// DECRYPT IN THE ROOM: the custody promise, visible.
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
