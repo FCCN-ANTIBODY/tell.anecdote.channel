@@ -14,19 +14,19 @@ Tell registers *to Atlas(es)*. By convention the repo name is the DNS name serve
   [`AGENTS.md`](AGENTS.md).
 - **The wire:** [`CONTRACT.md`](CONTRACT.md) — direction, the two keys, registration, the QR token
   scheme, and the ingress loop.
-- **Where it's going:** [`ROADMAP.md`](ROADMAP.md). What's deferred for the whole constellation lives in
+- **Where it's going:** [`ROADMAP.md`](https://github.com/FCCN-ANTIBODY/tell.anecdote.channel/blob/957d9e93d2fd4968785d28bea4dfad4ef959c264/ROADMAP.md). What's deferred for the whole constellation lives in
   one place, the workspace's
   [`OPEN-QUESTIONS.md`](https://github.com/FCCN-ANTIBODY/civic-node/blob/main/OPEN-QUESTIONS.md).
 - **The poll, end to end:** how the Tell's authorize → govern → seal → publish loop sits inside the full
   lifecycle (and which steps are still operator chores) —
   [`civic-node/docs/PIPELINE.md`](https://github.com/FCCN-ANTIBODY/civic-node/blob/main/docs/PIPELINE.md).
 - **The life of a Tell**, state by state — and which of its parts are live, mirrored, or vestigial —
-  [`docs/lifecycle.md`](docs/lifecycle.md).
+  [`docs/lifecycle.md`](https://github.com/FCCN-ANTIBODY/tell.anecdote.channel/blob/957d9e93d2fd4968785d28bea4dfad4ef959c264/docs/lifecycle.md).
 
 ## How it works, in one breath
 
 A respondent scans a QR and lands in the **answer runtime — `anecdote.channel/poll.html`** (this repo's
-`index.md` forwards there verbatim; see [`docs/answer-runtime.md`](docs/answer-runtime.md)), which
+`index.md` forwards there verbatim; see [`docs/answer-runtime.md`](https://github.com/FCCN-ANTIBODY/tell.anecdote.channel/blob/957d9e93d2fd4968785d28bea4dfad4ef959c264/docs/answer-runtime.md)), which
 composes the reply and posts it into the Tell's mailbox as a GitHub Issue or comment carrying an HMAC
 token bound to a specific pile and poll. Tell **authorizes** the reply against that token (`bin/authz`),
 **governs** it when the pile delegated a constitution (`bin/govern`, before sealing, on the still-public
@@ -44,7 +44,7 @@ QR (token) ──▶ answer runtime ──▶ public Issue ──▶ authorize �
 **Three sealed-side secrets, none of them decrypt.** `TELL_SIGNER_KEY` signs manifests,
 `TELL_SEED_IDENTITY` resumes each pile's one-way ratchet, `TELL_QR_SECRET` mints poll tokens — plus one
 **transport credential**, `TELL_POST_TOKEN`, a repo-scoped issues-only PAT that rides **public by
-design** in the QR ([`docs/submission-credential.md`](docs/submission-credential.md)). The owner's pile
+design** in the QR ([`docs/submission-credential.md`](https://github.com/FCCN-ANTIBODY/tell.anecdote.channel/blob/957d9e93d2fd4968785d28bea4dfad4ef959c264/docs/submission-credential.md)). The owner's pile
 holds the only key that reads the sealed digest — Tell delivers what only the pile can open. The full
 inventory, placed per operating posture, is [`keys/README.md`](keys/README.md).
 

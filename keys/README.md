@@ -95,7 +95,7 @@ powerless chamber can *request* a mint but never sees the secret.
 | --- | --- | --- |
 | **`TELL_POST_TOKEN`** | a GitHub fine-grained PAT with `Issues: Read and write` on **this one repo** — lets a respondent with no GitHub account post a reply. **Preferred home: the submit-gateway worker** ([`../workers/submit-gateway/`](../workers/submit-gateway/)), where it stays server-side and the QR carries only the worker's address (`su=`). The legacy fallback rides it in the QR (`post=`), **public by design**; either way its only defense is scope, and the `tok` HMAC still gates whether any issue is *admitted*. | `bin/submit-bootstrap`; `wrangler secret put` for the worker |
 
-Full rationale in [`../docs/submission-credential.md`](../docs/submission-credential.md). With a
+Full rationale in [`../docs/submission-credential.md`](https://github.com/FCCN-ANTIBODY/tell.anecdote.channel/blob/957d9e93d2fd4968785d28bea4dfad4ef959c264/docs/submission-credential.md). With a
 worker, `bin/qr --submit-url` emits `su=` and embeds no credential; without one, `bin/qr` embeds
 `post=`. `tl_qr_canon` drops both from the signed canon; the client strips the credential from the
 provenance field (`poll-answer.mjs`). In **Mobile**, the operator supplies it to `poll.mint`

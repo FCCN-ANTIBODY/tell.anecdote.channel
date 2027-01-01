@@ -1,3 +1,8 @@
 [submodule ".judge-engine"]
 	path = .judge-engine
 	url = https://github.com/FCCN-ANTIBODY/judgement
+[submodule "notes"]
+	path = notes
+	url = https://github.com/DiscoveryWritten/notes
+	branch = tell.anecdote.channel
+	update = none
